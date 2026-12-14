@@ -1,0 +1,6 @@
+PREDICTIONS_DISP (17-noyabr 2026, natijani ko'rishdan oldin yozildi)
+Protokol: L0, L1, L2 modellari res1 test kameralarida render qilinadi, res1 GT bilan solishtiriladi.
+Maskalar va test rasmlari o'zgarmaydi (names[::8], STUFF ro'yxati).
+Asosiy: thing PSNR, V - A, L0 va L1, juftlangan Wilcoxon.
+Ijobiy natija: median > 0, p < 0.05, sahnalarning kamida 3/4 da (E uchun), 2/2 da (HR2 uchun).
+Natija qanday chiqsa ham asl (res-bound) protokol bilan birga hisobot qilinadi.

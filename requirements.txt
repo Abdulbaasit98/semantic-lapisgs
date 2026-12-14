@@ -2,6 +2,9 @@ torch
 torchvision
 numpy
 scipy
+pandas
+matplotlib
+opencv-python
 pillow
 plyfile
 lpips

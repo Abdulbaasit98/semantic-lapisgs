@@ -1,0 +1,4 @@
+PRE-REGISTERED (before training), truck seed 0
+CS vs AS (all layers at res1, thing w=2): THING/VEHICLE masked PSNR at L0-L1 higher in CS. Test: per-view Wilcoxon p<0.05, >=24/32 views.
+E vs A (LapisGS, thing w=0.5): THING/VEHICLE masked PSNR at L1-L3 higher than A; STUFF lower. Same test.
+All results, including negative B/C/D results, will be reported.
