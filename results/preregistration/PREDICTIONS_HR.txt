@@ -1,0 +1,4 @@
+PRE-REGISTERED before training. HR: L0 = Gaussians resolvable at res8 (tau=0.5) ranked by D score
+(I*w*p_eff), completed by D score if too few; L1-L3 = rest by I. vs A; seed 0.
+PRIMARY: THING-masked PSNR at L0 and L1. SUCCESS: pooled > +0.05 dB with 95% CI excluding 0 at L0 or L1,
+>=3/4 scenes positive, no pooled THING loss beyond -0.05 dB at L2/L3. Pilot: truck, playroom.

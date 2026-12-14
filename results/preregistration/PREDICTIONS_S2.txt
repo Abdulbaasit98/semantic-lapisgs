@@ -1,0 +1,4 @@
+PRE-REGISTERED Sun Dec 13 14:25:54 2026 before training/evaluation.
+Seed 2, A vs E, 4 scenes. Same code, same metrics (eval_absolute.py, display res).
+Report all 12 scene-seed pairs (3 seeds x 4 scenes), whatever the sign.
+Primary: thing LPIPS and thing PSNR at L0 and L3. Paired Wilcoxon over test views, Holm over scenes.

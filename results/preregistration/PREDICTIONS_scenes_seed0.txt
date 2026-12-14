@@ -1,0 +1,5 @@
+PRE-REGISTERED (before training), scenes train, playroom, drjohnson, seed 0.
+H1: E vs A (LapisGS): THING masked PSNR higher at L1-L3, no loss at L0, STUFF lower at L2-L3.
+H2: CS4 vs AS: THING masked LPIPS at L0 better than CS vs AS.
+H3: CS benefit at L0 larger in playroom than in truck.
+Test: per-view Wilcoxon p<0.05 and majority of test views. All results will be reported.

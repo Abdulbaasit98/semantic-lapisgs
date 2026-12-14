@@ -1,0 +1,34 @@
+
+##### CS vs AS (barcha qatlamlar res1) #####
+--- VEHICLE ---
+L0_res1: AS PSNR 26.42 | dPSNR +0.010 (yaxshi 17/32, p=0.17) | dLPIPS -0.0017 (yaxshi 31/32)
+L1_res1: AS PSNR 26.52 | dPSNR +0.016 (yaxshi 21/32, p=0.14) | dLPIPS -0.0009 (yaxshi 21/32)
+L2_res1: AS PSNR 26.52 | dPSNR +0.017 (yaxshi 22/32, p=0.071) | dLPIPS -0.0006 (yaxshi 21/32)
+L3_res1: AS PSNR 26.51 | dPSNR +0.021 (yaxshi 23/32, p=0.05) | dLPIPS -0.0006 (yaxshi 21/32)
+--- THING ---
+L0_res1: AS PSNR 26.01 | dPSNR +0.020 (yaxshi 17/32, p=0.18) | dLPIPS -0.0016 (yaxshi 31/32)
+L1_res1: AS PSNR 26.10 | dPSNR +0.014 (yaxshi 20/32, p=0.14) | dLPIPS -0.0009 (yaxshi 21/32)
+L2_res1: AS PSNR 26.10 | dPSNR +0.016 (yaxshi 21/32, p=0.065) | dLPIPS -0.0007 (yaxshi 22/32)
+L3_res1: AS PSNR 26.09 | dPSNR +0.017 (yaxshi 22/32, p=0.05) | dLPIPS -0.0006 (yaxshi 21/32)
+--- STUFF ---
+L0_res1: AS PSNR 25.42 | dPSNR -0.025 (yaxshi 11/32, p=0.16) | dLPIPS +0.0019 (yaxshi 6/32)
+L1_res1: AS PSNR 25.56 | dPSNR +0.030 (yaxshi 22/32, p=0.019) | dLPIPS +0.0003 (yaxshi 14/32)
+L2_res1: AS PSNR 25.56 | dPSNR +0.031 (yaxshi 24/32, p=0.011) | dLPIPS +0.0002 (yaxshi 15/32)
+L3_res1: AS PSNR 25.56 | dPSNR +0.029 (yaxshi 23/32, p=0.025) | dLPIPS +0.0003 (yaxshi 13/32)
+
+##### E vs A (LapisGS, obyekt w=0.5) #####
+--- VEHICLE ---
+L0_res8: A PSNR 26.16 | dPSNR +0.006 (yaxshi 17/32, p=0.95) | dLPIPS +0.0007 (yaxshi 14/32)
+L1_res4: A PSNR 25.95 | dPSNR +0.089 (yaxshi 27/32, p=0.00011) | dLPIPS -0.0025 (yaxshi 24/32)
+L2_res2: A PSNR 25.06 | dPSNR +0.211 (yaxshi 27/32, p=2.5e-07) | dLPIPS -0.0064 (yaxshi 32/32)
+L3_res1: A PSNR 23.57 | dPSNR +0.324 (yaxshi 31/32, p=2.3e-09) | dLPIPS -0.0154 (yaxshi 32/32)
+--- THING ---
+L0_res8: A PSNR 25.98 | dPSNR -0.003 (yaxshi 16/32, p=0.62) | dLPIPS +0.0006 (yaxshi 15/32)
+L1_res4: A PSNR 25.71 | dPSNR +0.081 (yaxshi 24/32, p=0.0017) | dLPIPS -0.0019 (yaxshi 23/32)
+L2_res2: A PSNR 24.78 | dPSNR +0.198 (yaxshi 27/32, p=1.7e-07) | dLPIPS -0.0062 (yaxshi 32/32)
+L3_res1: A PSNR 23.30 | dPSNR +0.320 (yaxshi 31/32, p=2.3e-09) | dLPIPS -0.0151 (yaxshi 32/32)
+--- STUFF ---
+L0_res8: A PSNR 27.40 | dPSNR -0.028 (yaxshi 11/32, p=0.39) | dLPIPS +0.0005 (yaxshi 12/32)
+L1_res4: A PSNR 26.80 | dPSNR -0.038 (yaxshi 11/32, p=0.12) | dLPIPS +0.0006 (yaxshi 12/32)
+L2_res2: A PSNR 25.51 | dPSNR -0.090 (yaxshi 9/32, p=0.0044) | dLPIPS +0.0015 (yaxshi 9/32)
+L3_res1: A PSNR 23.79 | dPSNR -0.072 (yaxshi 7/32, p=0.00028) | dLPIPS +0.0030 (yaxshi 6/32)
