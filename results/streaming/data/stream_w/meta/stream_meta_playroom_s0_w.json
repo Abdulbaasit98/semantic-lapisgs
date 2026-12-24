@@ -1,0 +1,57 @@
+{
+  "scene": "playroom",
+  "seed": 0,
+  "base": 0.1,
+  "A": {
+    "n_l3": 2187688,
+    "n_sizes": 2187688,
+    "sizes": [
+      546922,
+      546922,
+      546922,
+      546922
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/db/playroom/s0/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.45189807687385036,
+      0.5017699050321618,
+      0.533527632825156,
+      0.35702348780996196
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.5492104496570115
+  },
+  "E": {
+    "n_l3": 2187688,
+    "n_sizes": 2187688,
+    "sizes": [
+      546922,
+      546922,
+      546922,
+      546922
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/db/playroom/s0/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.31146123213182136,
+      0.5438197768603201,
+      0.5785596483593639,
+      0.41037844518962485
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.5492104496570115
+  }
+}

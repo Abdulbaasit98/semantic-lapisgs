@@ -1,0 +1,57 @@
+{
+  "scene": "drjohnson",
+  "seed": 0,
+  "base": 0.1,
+  "A": {
+    "n_l3": 3275060,
+    "n_sizes": 3275060,
+    "sizes": [
+      818765,
+      818765,
+      818765,
+      818765
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/db/drjohnson/s0/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.4148614071192589,
+      0.31667083961820547,
+      0.35673850250071754,
+      0.23661123765671468
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.7506348422748115
+  },
+  "E": {
+    "n_l3": 3275060,
+    "n_sizes": 3275060,
+    "sizes": [
+      818765,
+      818765,
+      818765,
+      818765
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/db/drjohnson/s0/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.3080688598071486,
+      0.33538805395931676,
+      0.3954321447545999,
+      0.28599292837383133
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.7506348422748115
+  }
+}

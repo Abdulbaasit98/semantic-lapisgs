@@ -1,0 +1,57 @@
+{
+  "scene": "truck",
+  "seed": 2,
+  "base": 0.1,
+  "A": {
+    "n_l3": 2368478,
+    "n_sizes": 2368478,
+    "sizes": [
+      592120,
+      592120,
+      592119,
+      592119
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/tandt/truck/s2/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.38747213402688646,
+      0.26561845571843545,
+      0.16868061994295067,
+      0.02351216562886852
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.793942127387148
+  },
+  "E": {
+    "n_l3": 2368478,
+    "n_sizes": 2368478,
+    "sizes": [
+      592120,
+      592120,
+      592119,
+      592119
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/tandt/truck/s2/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.3139600081064649,
+      0.2919340674187665,
+      0.19669525889221592,
+      0.042694120607513014
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.793942127387148
+  }
+}
