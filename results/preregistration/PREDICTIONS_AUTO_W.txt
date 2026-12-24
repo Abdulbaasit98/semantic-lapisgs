@@ -1,0 +1,23 @@
+# Pre-registration: content-adaptive w (written 2026-12-19 16:50 KST, before any playroom or drjohnson weighted-order result existed)
+
+Honest scope: truck and train weighted-order results (seeds 0–2 truck, 0–1 train) were already seen when this was written. Only playroom and drjohnson (and train seed 2) are a true out-of-sample test.
+
+## Rule (uses only semantic layer statistics, known before streaming)
+f_k = share of object (thing) Gaussians in layer L_k, from stream_meta (thing_share_per_layer).
+Late-object ratio r = (f_2 + f_3) / (f_0 + f_1).
+- r < 0.5        -> w = 8
+- 0.5 <= r < 1.0 -> w = 4
+- 1.0 <= r < 1.5 -> w = 2
+- r >= 1.5       -> w = 1 (imp)
+
+## Oracle for comparison
+Per scene and variant (mean over seeds), the oracle w is the one among {1 (imp), 2, 4, 8, inf (sem)} with the highest object PSNR AUC whose whole-image PSNR AUC is at least imp - 0.10 dB.
+
+## Predictions
+P1: the rule's w equals the oracle w or is one step from it in at least 3 of 4 scenes, for variant E.
+P2: object PSNR AUC gain of the rule's w over imp is at least 70% of the oracle's gain, averaged over the 4 scenes.
+P3: whole-image PSNR AUC of the rule's w is higher than sem's in at least 3 of 4 scenes.
+
+All results are reported whatever their sign. The rule is not changed after the remaining results arrive.
+Outcome: results/streaming/autow/autow_rule_results.md (E: P1 4/4, P3 4/4).
+The rule used in the final method (leave-one-scene-out, analysis/streaming/autow_loso.py) was defined AFTER all results were seen; it is therefore validated only by leave-one-scene-out.

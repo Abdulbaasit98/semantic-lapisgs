@@ -1,0 +1,12 @@
+# Pre-registration: budget-dependent weight w(t) (written 2026-12-20 08:45 KST, before any run)
+
+Orders wt2, wt3. After the same 10% base as imp, every remaining Gaussian has its imp-rank position t in [0,1).
+Background keeps send time tau = t; an object Gaussian gets tau = t^p (p = 2 for wt2, 3 for wt3), i.e. w(t) = t^(1-p).
+
+Predictions (model E; PSNR AUC 5-100 %, 4 scenes x 3 seeds):
+P1: wt2 whole-image PSNR AUC is within 0.10 dB of imp (or above it) in at least 3 of 4 scenes.
+P2: wt2 object PSNR AUC is at least that of w2 in at least 3 of 4 scenes.
+P3: wt2 or wt3 is not dominated by any constant w (no constant w has both higher object and higher whole AUC) in at least 3 of 4 scenes.
+All results are reported whatever their sign.
+
+Outcome (results/streaming/autow/time_w_results.md): P1 not met (2/4), P2 not met (1/4), P3 met (3/4).
