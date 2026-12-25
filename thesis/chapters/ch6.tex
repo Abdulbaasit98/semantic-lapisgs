@@ -1,0 +1,33 @@
+\chapter{Conclusion}
+
+\section{Summary}
+
+This thesis studied semantic-aware layer assignment for progressive 3D Gaussian Splatting streaming, with the goal of making important objects look better in the early layers that a user on a slow network sees for the longest time. A semantic class weight, obtained automatically from 2D segmentation and contribution-weighted multi-view voting, was multiplied into the importance score that builds the LapisGS layers, and the layers were retrained with the new membership at equal size.
+
+The resolution-aware assignment (E) improved the perceptual quality of important objects at the first layer in all 12 scene-seed combinations of four scenes and three seeds (significantly in 9) and at the last layer in all 12 (all significant). The object PSNR gains were small (on average +0.06 dB at L0 and +0.10 dB at L3) and largest on truck (+0.27 to +0.33 dB at L3 in the three seeds). The cost was a slightly lower background quality in the last layer (−0.05 dB on average), while the whole image and the transmitted data stayed the same. The thesis also discovered and explained the mirror effect: moving objects naively into early layers makes them worse and the background better, because early layers are trained at low resolution and then frozen; training all layers at full resolution removes this harm.
+
+Because the layers are sent one after another, a different layer assignment alone could not make objects arrive earlier: E sent layer by layer was equal to LapisGS after the first two layers. The thesis therefore also used semantics in the transmission order. A base of the 10\% most important Gaussians of every layer is sent first, then the object Gaussians with a priority \emph{w}, and then the rest, and \emph{w} is chosen for each scene as the strongest priority that keeps the whole image at least at the level of the LapisGS layer order. With this framework (SALS), the object PSNR after a quarter of the data rose from 17.36 to 20.91 dB (better in all 12 combinations), the object LPIPS was lower after every layer in all 12 combinations, and the objects reached the quality of two LapisGS layers 1.7 to 5 times earlier, without retraining and without extra data. The cost was a later background, up to −2.78 dB after the second layer.
+
+\section{Limitations}
+
+\begin{itemize}
+
+\item The PSNR gains are small (about 0.1 dB) and scene-dependent, and the pre-registered PSNR criterion at L0 was met with one of the three seeds only.
+
+\item At L1, E lowered the object PSNR significantly in 5 of 12 combinations (truck and playroom), and at L3 it lowered the background PSNR significantly in 5 of 12 combinations.
+
+\item Only four scenes and three seeds were used, because each full chain of layers takes several GPU hours; the variants B, C, D, HR, AS and CS were run only as pilots on truck (HR also on playroom), and only one object weight (0.5) was tested for E.
+
+\item With SALS the background arrives later during the first two layers (−1.47 dB after L0 and −2.78 dB after L1), and the whole image is 1.26 dB lower at exactly half of the data; \emph{w} controls this cost but does not remove it.
+
+\item The rule that chooses \emph{w} was defined after the streaming results were known and was tested only by leaving one of the four scenes out; for playroom, the chosen \emph{w} = ∞ lowers the whole image slightly below the LapisGS layer order on that scene. The bytes for LapisGS opacity updates were not counted, the budget-dependent priority was run on model E only, and a slow network was modelled as a small data budget rather than a measured network trace.
+
+\item The thing/stuff split of ADE20K is a fixed, class-level notion of importance. It does not capture what a particular user finds important, and segmentation errors propagate to the Gaussian labels and to the evaluation masks.
+
+\item The time of the image segmentation was not measured separately (on drjohnson, the voting took about one minute and the scoring and partition about 1.3 minutes, Section 3.9), and image metrics inside masks only approximate what a viewer perceives; no user study was conducted.
+
+\end{itemize}
+
+\section{Future work}
+
+The class weight could be learned per scene or chosen per layer instead of being fixed, and a finer search over the weight (for example 0.25 and 0.75) would show how sensitive the result is. Layer sizes could be optimized jointly with the semantic order under a bandwidth budget, and quality could be measured against the number of transmitted bytes rather than per layer. Layer structures that let finer layers correct coarser ones, such as EvoGS (Shi et al., 2026), may remove the mirror effect altogether. The transmission priority could be combined with the viewport or the predicted gaze of the user, as in L3GS and OC-GS, and chosen with a finer grid of \emph{w} on more scenes. Finally, a user study under real network traces would show whether the measured perceptual gain is visible to viewers.

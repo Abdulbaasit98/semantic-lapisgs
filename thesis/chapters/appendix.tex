@@ -1,0 +1,29 @@
+\chapter{Code Written for This Thesis}
+The code written for this thesis (Table 3.2) is available at \url{https://github.com/Abdulbaasit98/semantic-lapisgs} and as a supplementary file (Supplementary\_\allowbreak{}Code\_\allowbreak{}Abduganiev.pdf). The folder \texttt{scripts} contains the scripts that run inside the public LapisGS repository: seg\_\allowbreak{}images.py (2D semantic segmentation of the training images), label\_\allowbreak{}gaussians.py (contribution-weighted multi-view voting, Algorithm 3.1), score\_\allowbreak{}sort\_\allowbreak{}partition\_\allowbreak{}mod.py (score modes and equal-size partition, Algorithm 3.2), eval\_\allowbreak{}absolute.py (masked evaluation at display resolution) and stream\_\allowbreak{}eval.py (evaluation of the transmission orders, Algorithm 3.3), together with the experiment driver run\_\allowbreak{}all.py. The folder \texttt{analysis/streaming} contains the automatic choice of \emph{w}, the layer-by-layer comparison with the LapisGS stage models and the figures of Sections 5.11 to 5.15, and \texttt{results/streaming} the per-view results of all transmission orders. The folder \texttt{results} contains the per-view values of A and E for all scenes and seeds, the tables of the pilot variants, the pre-registration files, the compute cost and the training logs of seed 2; the folder \texttt{analysis} contains the scripts that compute the statistics and figures of Chapter 5 from these files. All checkpoints, logs and result files are stored with their original dates in the author's project storage.
+
+\chapter{Renderings of All Layers}
+Figures B.1 to B.4 show test view 0 of seed 1 for every scene, each layer rendered at its own training resolution (layer-resolution protocol). Columns: ground truth, A, E and |E - A| x 8 (dark pixels show where E changed the image; they show where, not whether, the image is better).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/layers_truck.jpg}
+\caption{Truck: layers L0 to L3 (ground truth, A, E, $|E-A|\times 8$)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/layers_train.jpg}
+\caption{Train: layers L0 to L3 (ground truth, A, E, $|E-A|\times 8$)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/layers_playroom.jpg}
+\caption{Playroom: layers L0 to L3 (ground truth, A, E, $|E-A|\times 8$)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/layers_drjohnson.jpg}
+\caption{Dr Johnson: layers L0 to L3 (ground truth, A, E, $|E-A|\times 8$)}
+\end{figure}

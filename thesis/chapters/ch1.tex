@@ -1,0 +1,41 @@
+\chapter{Introduction}
+
+\section{Background}
+
+Novel view synthesis creates images of a real scene from camera positions that were never photographed. Neural Radiance Fields (Mildenhall et al., 2020) made this possible with high quality, but rendering is slow. 3D Gaussian Splatting (3DGS) (Kerbl et al., 2023) represents the scene as millions of small, semi-transparent ellipsoids (Gaussians) and renders them by rasterization, so it reaches real-time frame rates with photorealistic quality. This makes 3DGS attractive for virtual reality, telepresence, digital twins and other applications in which a remote user explores a 3D scene.
+
+The price is size. A trained 3DGS scene usually holds two to three million Gaussians, and each Gaussian stores position, scale, rotation, opacity and 48 colour coefficients. In this thesis, for example, the full \emph{truck} scene is about 570 MB and the \emph{drjohnson} scene about 770 MB. Sending such a file over a slow or unstable network takes a long time, and the user sees nothing until the download ends.
+
+Progressive streaming addresses this problem in the same way as progressive images and scalable video. The scene is split into layers: a small base layer that already shows the whole scene at low quality, and enhancement layers that add detail. LapisGS (Shi et al., 2025) is a recent layered progressive 3DGS method. It builds four cumulative layers, L0 to L3, and trains them with images of increasing resolution (1/8, 1/4, 1/2 and full). The user receives L0 first and sees a coarse but complete scene within a short time; each later layer makes the scene sharper.
+
+\section{Problem statement}
+
+On a slow network, the early layers L0 and L1 stay on the screen for the longest time. During this time, not every part of the scene is equally important to the user. In a scene with a truck in a yard, the user cares more about the truck than about the gravel; in a room, the furniture matters more than the wall. Existing layered 3DGS methods decide the content of each layer only from photometric importance, that is, from how much each Gaussian contributes to the training images. They do not know which Gaussians belong to important objects.
+
+This thesis therefore asks the following question: \textbf{can semantic information be used when the layers are built and when they are sent, so that important objects appear earlier and sharper in the early layers, without making the rest of the scene clearly worse?}
+
+A natural first answer is to move object Gaussians into the earliest layers, so that they arrive first. This thesis shows that, in a resolution-coupled design such as LapisGS, this simple rule has the opposite effect and makes the objects worse, and it proposes an assignment that takes the training resolution of each layer into account. It then shows that the layer order itself is the limit: as long as the layers are sent one after another, a different layer assignment cannot make objects arrive earlier. The thesis therefore also uses semantics in the transmission order, which sends a small base from every layer, then the object Gaussians with a priority that is chosen automatically, and then the rest.
+
+\section{Contributions}
+
+The contributions of this thesis are as follows.
+
+\begin{itemize}
+
+\item \textbf{Semantic-aware layer assignment.} A class-level semantic weight, obtained automatically from semantic segmentation and contribution-weighted multi-view voting, is multiplied into the importance score that builds the cumulative streaming layers. The layers are retrained with the new membership at equal layer size, so no extra data is transmitted.
+
+\item \textbf{Consistently better perceptual quality of important objects.} The resolution-aware assignment (variant E) lowers the object LPIPS at the first layer in all 12 scene-seed combinations (significantly in 9) and at the final layer in all 12 (all significant), with object PSNR gains that are small and scene-dependent (+0.06 dB at L0 and +0.10 dB at L3 on average, up to +0.33 dB on truck). Absolute values of the baseline and the proposed method are reported for every scene, seed, layer and region.
+
+\item \textbf{Semantic transmission order with automatic priority.} A transmission order for the layered model sends the most important 10\% of every layer first, then the object Gaussians with a priority \emph{w} that moves them \emph{w} times closer to the front of the queue, and then the rest; \emph{w} is chosen for each scene as the strongest priority that keeps the whole image at least at the level of the LapisGS layer order, and the choice is tested on scenes not used to make it. The order needs no retraining and leaves the layered model and the transmitted data unchanged. Together with the layer assignment, this framework is called SALS (semantic-aware layered streaming).
+
+\item \textbf{Earlier and sharper objects in the early layers.} Compared with the LapisGS viewer after the same amount of data, SALS raises the object PSNR from 17.36 to 20.91 dB after the first layer and from 20.93 to 22.91 dB after the second, lowers the object LPIPS after every layer in all 12 scene-seed combinations, and reaches the object quality of two LapisGS layers with 10 to 30\% of the data (1.7 to 5 times earlier). The cost, a later background (up to −2.78 dB after the second layer), is reported with the same detail.
+
+\item \textbf{Discovery and explanation of the mirror effect.} In resolution-coupled layering, promoting important objects to early layers degrades those objects and improves the background. A controlled comparison in which all layers are trained at full resolution removes the harm and isolates the coupling between layer index and training resolution as the cause.
+
+\item \textbf{A careful evaluation protocol.} Quality is measured separately inside object and background masks, at display resolution, with per-view paired statistical tests, a measured run-to-run noise level, pre-registered success criteria and three training seeds.
+
+\end{itemize}
+
+\section{Organization of the thesis}
+
+Chapter 2 reviews related work on 3DGS, layered streaming and semantic 3DGS. Chapter 3 describes the proposed pipeline and the semantic transmission order, gives their algorithms and explains the mirror effect. Chapter 4 describes the datasets, implementation and evaluation protocol. Chapter 5 presents the results with absolute and relative values, and Chapter 6 concludes the thesis with its limitations and future work. Appendix A describes the supplementary code written for this thesis, Appendix B gives renderings of all layers, and Appendix C lists the absolute values of A and E for every scene, seed and layer, and Appendix D the object quality of LapisGS and SALS after the first two layers for every scene and seed.

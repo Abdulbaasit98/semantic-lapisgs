@@ -1,0 +1,50 @@
+\chapter{Related Work}
+
+Prior work has already used importance and semantics to decide what a 3DGS viewer receives or renders first, but not inside the step that builds and retrains cumulative streaming layers, and not under resolution-coupled layer training. This chapter reviews three groups of work and states, for each, what this thesis does differently.
+
+\section{3D Gaussian Splatting, importance scores and level of detail}
+
+\textbf{3D Gaussian Splatting.} 3DGS (Kerbl et al., 2023) represents a scene as anisotropic Gaussians with position, covariance, opacity and spherical-harmonic colour. Images are rendered by projecting the Gaussians to the image plane and alpha-blending them from front to back. Training starts from a structure-from-motion point cloud (Schönberger \& Frahm, 2016) and grows the set of Gaussians by densification.
+
+\textbf{Per-Gaussian importance scores.} LightGaussian (Fan et al., 2024) defines a global significance score for every Gaussian: its opacity-weighted contribution to all pixels of all training views, scaled by a volume term. It is used to prune Gaussians with little effect on the image. L3GS (Tsai et al., 2025) reuses this score to order Gaussians into layers, and the top-down mode of the public LapisGS implementation computes the same score. These scores measure how much a Gaussian contributes to the training images, but they do not know which object a Gaussian belongs to. This thesis keeps the score and multiplies it by a class weight.
+
+\textbf{Level-of-detail rendering.} Octree-GS (Ren et al., 2025) and the hierarchical 3DGS of Kerbl et al. (2024) organize Gaussians into levels and select a level at render time by distance or screen size. Their goal is rendering speed and memory for large scenes on a device that already holds the model. This thesis, in contrast, decides what is transmitted first over a network, by changing the layer into which each Gaussian is trained.
+
+\section{Layered and progressive 3DGS for streaming}
+
+\textbf{LapisGS} (Shi et al., 2025) is the framework this thesis builds on. It builds cumulative layers L0 to L3, and each layer is trained on a higher image resolution than the previous one. Earlier layers are frozen except for their opacity (dynamic opacity), so that a new layer can be added without re-encoding the lower layers. The public implementation also provides a top-down mode, inspired by L3GS, which trains one full model, scores and sorts its Gaussians, splits them into equal layers and fine-tunes the layers from coarse to fine. LapisGS orders Gaussians only by a photometric score; this thesis adds a semantic weight and studies how the new order interacts with the resolution-coupled, frozen layers.
+
+\textbf{L3GS} (Tsai et al., 2025) prunes a pretrained model with the LightGaussian score, sorts the Gaussians, splits them into equal layers and trains each layer with all earlier layers frozen. All layers are trained on the same full-resolution images. L3GS also segments the scene into objects, but the objects are used only by a download scheduler, not to change layer membership. In this thesis, semantics changes the layer membership itself, and the same-resolution control variants (AS and CS, Section 3.5) follow the L3GS layer design, which allows a direct test of resolution coupling.
+
+\textbf{PRoGS} (Zoomers et al., 2025) ranks the Gaussians of a trained model by their contribution to the training views and streams them in that order. It reorders a fixed model and never retrains it. \textbf{GoDe} (Di Sario et al., 2025) and \textbf{SplatStream} (Talha et al., 2026) reorganize a trained model into a progressive hierarchy for scalable transmission, using geometric or photometric importance only. \textbf{EvoGS} (Shi et al., 2026) observes that the discrete layers of LapisGS cannot structurally correct lower-layer errors and proposes a continuous-layered structure in which finer layers correct coarser ones; this observation is consistent with the mechanism found in this thesis.
+
+\section{Semantic and object-aware 3DGS}
+
+\textbf{SGGS} (Zhou et al., 2026) starts from a similar observation: without semantic guidance, the main objects of a scene become blurred at a low level of detail. It proposes semantic-guided level-of-detail rendering so that main targets are displayed quickly. SGGS works at rendering time on a model that the device already holds, while this thesis works on streaming layers and decides the layer of each Gaussian before the layers are trained.
+
+\textbf{SAGE} (Schiavo et al., 2025) adapts the level of detail of individual 3DGS objects on an extended-reality headset. \textbf{RecastGS} (Xue et al., 2026) reorganizes a pretrained 3DGS model into layered submodels and partitions Gaussians into user-defined regions of interest with click-prompted segmentation (Kirillov et al., 2023), for region-adaptive compression. \textbf{MoQSplat} (Artioli et al., 2026) groups splats into object-aware clusters that are sent as separate transport streams. \textbf{ROI-GS} (Bui et al., 2025) reconstructs objects of interest with more detail during reconstruction, and Gong et al. (2025) stream dynamic 3DGS video with saliency-driven tiling. None of these works changes the membership of retrained, resolution-coupled streaming layers. \textbf{OC-GS} (Li et al., 2026) keeps a trained 3DGS model frozen, groups it into object units with semantic codes and saliency, and orders the transmission by the attention of the user predicted from gaze, compared directly with LapisGS. Its priority depends on a predicted user signal and on its own packaging of the scene; the transmission order of this thesis uses a view-independent class-level priority on the unchanged LapisGS layers, with one weight that is chosen automatically.
+
+\section{Comparison and position of this thesis}
+
+Table 2.1 compares the works. Only this thesis applies a semantic signal both at the stage where streaming layers are built and retrained and in the order in which the layers are transmitted. This thesis does not claim that showing important objects first, ordering Gaussians by importance or mixing layers in transmission is a new idea; SGGS, PRoGS, L3GS, MoQSplat, OC-GS and RecastGS pursue these at different stages. Its contribution is narrower: it shows when such priority helps or harms inside resolution-coupled progressive layers, explains why, proposes an assignment that respects the resolution of each layer, and adds a class-level transmission order for the unchanged layers whose single priority weight is chosen automatically under a whole-image constraint.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparison of related work}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}YYY}
+\toprule
+\textbf{Work} & \textbf{Where priority is applied} & \textbf{Priority signal} & \textbf{Layer training resolution} \\
+\midrule
+LapisGS (Shi et al., 2025) & Layer construction (top-down mode) & Photometric importance & Grows from 1/8 to full \\
+L3GS (Tsai et al., 2025) & Layer construction and download scheduler & Importance; objects in scheduler & Same for all layers \\
+PRoGS (Zoomers et al., 2025) & Post-hoc ordering, no retraining & Contribution; optional per object & Not layered \\
+GoDe, SplatStream & Post-hoc progressive hierarchy & Geometric / photometric & Not layered \\
+SGGS (Zhou et al., 2026) & Rendering-time level of detail & Semantic classes & Not streaming layers \\
+RecastGS (Xue et al., 2026) & Layered compression & User-clicked regions & Not resolution-tied \\
+MoQSplat (Artioli et al., 2026) & Transport (object streams) & Object clusters & Layers unchanged \\
+OC-GS (Li et al., 2026) & Transmission of object units, frozen model & Predicted gaze, saliency, semantics & Not layered \\
+This thesis & Layer construction and transmission order & Class weight × importance; automatic priority \emph{w} & Both: resolution-coupled and same-resolution \\
+\bottomrule
+\end{tabularx}
+\end{table}

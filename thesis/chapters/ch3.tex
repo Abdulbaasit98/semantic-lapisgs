@@ -1,0 +1,187 @@
+\chapter{Proposed Method}
+
+\section{Overview}
+
+The method uses semantic information in two places, as shown in Fig. 3.1. The first is \emph{layer construction} (offline): a full 3DGS model is trained at full resolution, two signals are computed for every Gaussian, a photometric importance score \emph{I} and a semantic class weight, and the Gaussians are sorted by a score that combines the two and split into four layers of equal size, which are then trained progressively in the LapisGS manner (Sections 3.2 to 3.6; Algorithm 3.2, in which only lines 3 to 6 differ from the baseline). The second is the \emph{transmission order} (online): instead of sending the layers one after another, the Gaussians of the layered model are sent in a semantic order in which a small base from every layer comes first, then the object Gaussians with a priority \emph{w}, and then the rest; \emph{w} is chosen automatically for each scene (Sections 3.7 and 3.8). The transmission order needs no retraining and leaves the layered model unchanged. In this thesis the combination of the two, semantic layer construction (variant E) and semantic transmission with automatically chosen \emph{w}, is called \textbf{SALS} (semantic-aware layered streaming).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/fig_pipeline.png}
+\caption{Overview of the semantic-aware layer assignment pipeline (layer construction); the semantic transmission order of Section 3.7 is applied to the resulting layered model}
+\end{figure}
+
+\section{Baseline: LapisGS top-down layering}
+
+The baseline follows the top-down mode of LapisGS. A full model with \emph{M} Gaussians is trained for 30,000 iterations on full-resolution images. For each Gaussian \emph{i}, the LightGaussian importance is computed as
+
+\begin{equation} I_i = \Big(\sum_{v}\sum_{p} \alpha_i(p)\,T_i(p)\Big)\cdot\Big(\frac{V_i}{V_{\mathrm{ref}}}\Big)^{0.1} \label{eq:imp}\end{equation}
+
+where the sums run over all training views \emph{v} and pixels \emph{p}, $\alpha_i(p)$ is the opacity of Gaussian \emph{i} after projection, $T_i(p)$ is the transmittance in front of it, $V_i$ is its volume and $V_{\mathrm{ref}}$ a reference volume. The Gaussians are sorted by \emph{I} in descending order and split into four groups of equal size, \emph{M}/4 each. The most important group forms L0, the next L1, and so on.
+
+The layers are then trained one after another. L0 is trained on images downsampled by 8 (res/8), L1 on res/4, L2 on res/2 and L3 on full resolution (res/1). When layer \emph{k} is trained, the Gaussians of all earlier layers are frozen except for their opacity, which can still change. The model received after layer \emph{k} is the union of layers 0 to \emph{k}. In this thesis this baseline is called variant \textbf{A}.
+
+\section{Semantic labelling of Gaussians}
+
+Every full-resolution training image is segmented with Mask2Former (Cheng et al., 2022) trained on ADE20K (Zhou et al., 2017), which predicts one of 150 classes for each pixel. The ADE20K classes are divided into \emph{things} (countable objects such as cars, people, chairs and tables) and \emph{stuff} (amorphous regions such as walls, floor, sky, road and grass); 50 classes are treated as stuff and the remaining 100 as things (Fig. 3.2).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\linewidth]{figures/fig_seg.jpg}
+\caption{Automatic labels on the truck scene: training photo, Mask2Former segmentation, and the resulting object (green) and background regions}
+\end{figure}
+
+The 2D labels are transferred to the Gaussians by contribution-weighted multi-view voting (Algorithm 3.1). In every training view, each Gaussian centre is projected into the image, and the Gaussian votes for the class of the pixel it falls on. The vote is weighted by the contribution of the Gaussian to the rendering of that view, so that views in which the Gaussian is occluded or nearly transparent have little influence:
+
+\begin{equation} c_i = \arg\max_{c} \sum_{v} a_{i,v}\,\mathbf{1}\big[S_v(\pi_v(\mu_i)) = c\big] \label{eq:vote}\end{equation}
+
+where $a_{i,v}$ is the contribution of Gaussian \emph{i} in view \emph{v}, $\mu_i$ its centre, $\pi_v$ the projection of view \emph{v} and $S_v$ the segmentation. The share of the winning class in the total vote is stored as a confidence. Each label is mapped to a class weight: $w_i$ = $w_{\mathrm{thing}}$ for thing Gaussians and $w_i$ = 1 for stuff Gaussians and for Gaussians that received no vote.
+
+\begin{algorithm}[htbp]
+\caption{Contribution-weighted multi-view voting}
+\begin{Verbatim}[fontsize=\scriptsize]
+Input: Gaussians with centres μ_i, segmentations {S_v}, cameras {π_v}, number of classes C
+Output: class label c_i and confidence q_i for every Gaussian
+1:  V ← zero matrix of size M × C
+2:  for each training view v:
+3:      a_{i,v} ← contribution of Gaussian i to the rendering of view v
+4:      (x_i, y_i, z_i) ← project μ_i with π_v
+5:      for each i with a_{i,v} > 0, z_i > 0.01 and (x_i, y_i) inside the image:
+6:          V[i, S_v(x_i, y_i)] ← V[i, S_v(x_i, y_i)] + a_{i,v}
+7:  for each Gaussian i:
+8:      if Σ_c V[i, c] = 0:  c_i ← unknown (treated as stuff)
+9:      else:  c_i ← argmax_c V[i, c];   q_i ← max_c V[i, c] / Σ_c V[i, c]
+10: return c, q
+\end{Verbatim}
+\end{algorithm}
+
+\section{Semantic-weighted layer assignment}
+
+The semantic variants replace the score $I_i$ by the weighted score
+
+\begin{equation} s_i = I_i \cdot w_i \label{eq:score}\end{equation}
+
+and keep everything else unchanged, including the equal layer sizes. The number of Gaussians transmitted per layer is therefore identical in all variants, so any difference in quality comes only from which Gaussians are placed in which layer. Table 3.1 lists the variants.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Layer assignment variants}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}YYY}
+\toprule
+\textbf{Variant} & \textbf{Sorting score} & \textbf{Layer resolution} & \textbf{Meaning} \\
+\midrule
+A & I & res/8 → res/1 & Baseline (LapisGS top-down) \\
+B & I × p & res/8 → res/1 & Visibility-weighted importance \\
+C & I × w, $w_{\mathrm{thing}}$ = 2 & res/8 → res/1 & Objects moved earlier \\
+D & I × w × p, $w_{\mathrm{thing}}$ = 2 & res/8 → res/1 & Objects earlier, stronger \\
+E (proposed) & I × w, $w_{\mathrm{thing}}$ = 0.5 & res/8 → res/1 & Object details moved later (resolution-aware) \\
+AS / CS & as A / as C & res/1 for all layers & Control without resolution coupling \\
+HR & L0: resolvable objects by I × w × p; L1-L3: I & res/8 → res/1 & Hybrid, resolution-aware L0 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\parbox{\linewidth}{\footnotesize I: LightGaussian importance; w: class weight (1 for stuff); p: share of training views in which the Gaussian is visible, $p_{\mathrm{eff}}$ = 0.1 + 0.9·p.}
+\end{table}
+
+Variants C and D follow the intuitive rule: a larger weight for objects moves object Gaussians towards L0. Variant B and the visibility factor \emph{p} in D favour Gaussians seen from many views. Variant E does the opposite of C: it halves the score of object Gaussians, so that more of their detail falls into the later, higher-resolution layers.
+
+\begin{algorithm}[htbp]
+\caption{Semantic-aware layer assignment (variant E)}
+\begin{Verbatim}[fontsize=\scriptsize]
+Input: training images {I_v}, cameras {π_v}, number of layers K = 4, object weight w_thing = 0.5
+Output: layers L0 … L3 trained at res/8, res/4, res/2, res/1
+1:  G ← train full 3DGS model on {I_v} at res/1 (30,000 iterations)
+2:  for each Gaussian i:  I_i ← LightGaussian importance of i over all training views
+3:  for each training view v:  S_v ← Mask2Former(I_v)            ▷ 150 ADE20K classes
+4:  c ← MultiViewVote(G, {S_v}, {π_v})                           ▷ Algorithm 3.1
+5:  for each Gaussian i:  w_i ← w_thing if c_i is a thing class, else 1
+6:  s_i ← I_i · w_i for all i
+7:  order ← argsort(s, descending)
+8:  split order into K consecutive parts of equal size M/K → B_0 … B_{K−1}
+9:  for k = 0 … K−1:
+10:     initialise layer k with the Gaussians of B_k
+11:     freeze L0 … L_{k−1} except their opacity
+12:     train L0 ∪ … ∪ L_k on images at resolution res/2^{K−1−k} (no densification)
+13: return L0 … L_{K−1}
+\end{Verbatim}
+\end{algorithm}
+
+\section{The mirror effect: why naive priority fails}
+
+In LapisGS, the layer index decides two things at the same time: when a Gaussian is transmitted, and at which image resolution it is trained. A Gaussian placed in L0 is optimized only on res/8 images. In those images, fine object details such as wheels, edges, text and texture are not visible, so the Gaussian learns a blurred, low-frequency version of the object. When the next layers are trained, the L0 Gaussians are frozen except for their opacity. Their position, size and colour cannot be corrected by the sharper images of L1 to L3; the later layers can only add Gaussians on top of them or fade them out.
+
+When variant C moves object Gaussians into L0, more of the object is frozen in this blurred state, and the object is worse at every later layer. At the same time, background Gaussians are pushed into later layers, where they are trained at higher resolution, so the background improves. Because the layer sizes are fixed, the gain of one region is the loss of the other. This thesis calls this trade-off the \textbf{mirror effect}.
+
+The explanation leads to two predictions. First, if every layer is trained at full resolution, semantic priority should no longer harm objects. Variants AS and CS test this prediction: they use the orders of A and C, but all layers are trained on res/1 images. Second, if object Gaussians are moved \emph{later} rather than earlier, the object should improve in the later layers. Variant E tests this second prediction, which was written down before training (Section 4.4).
+
+\section{Resolution-aware assignment}
+
+\textbf{Variant E.} E sets $w_{\mathrm{thing}}$ = 0.5. Object Gaussians with very high photometric importance still enter L0, so the object is visible in the first layer, but many detailed object Gaussians move to L1 to L3, where they are trained at higher resolution. E needs no new component: only the weight changes.
+
+\textbf{Meaning and choice of the weight.} Only the ratio between the object weight and the background weight affects the layer assignment, because multiplying all scores by the same number does not change the sorted order. Keeping \emph{w} = 1 for stuff therefore leaves the order of the background exactly as in the baseline A and leaves one free parameter, $w_{\mathrm{thing}}$; the pair (0.5, 1) gives the same order as (1, 2). With $w_{\mathrm{thing}}$ = 0.5, an object Gaussian must be twice as important as a background Gaussian to obtain the same rank. A weight below 1 follows from the resolution coupling of Section 3.5: object details placed in L0 are learned only from res/8 images and are then frozen, so moving them to later layers lets them be learned at a resolution where they are visible, while the object Gaussians with the highest importance still remain in L0. The value 0.5 was fixed before E was trained, as the reciprocal of the weight 2 of C, so that E moves object Gaussians by the same factor in the opposite direction; it was not tuned on the test views. The three weights that were run on truck ($w_{\mathrm{thing}}$ = 2, 1 and 0.5, that is C, A and E) give the same order at every layer from L1 to L3: the smaller the object weight, the better the object and the slightly worse the background (at L3, −0.23, 0 and +0.32 dB for the object; Table 5.10). These three points show the direction, not the optimum. A weight close to 0 would place almost all object Gaussians behind the background, so that L0 would contain almost no object; the best value therefore lies between 0 and 1 and may differ from layer to layer. A finer search over the weight (for example 0.25 and 0.75) was not performed and is left as future work.
+
+\textbf{Variant HR (hybrid).} HR was designed to make the early layers more object-oriented in a resolution-aware way. For every Gaussian, an image-space footprint σ is computed as the importance-weighted mean projected radius over the training views. A Gaussian is called \emph{resolvable at L0} if σ ≥ τ · 8 · \emph{r}, where 8 is the downsampling factor of L0, \emph{r} the ratio between the training-camera width and the image file width, and τ = 0.5. L0 is filled with resolvable Gaussians first, ordered by \emph{I} × \emph{w} × \emph{p} (with $w_{\mathrm{thing}}$ = 2 and a visibility floor of 0.1); the remaining Gaussians fill L1 to L3 in order of \emph{I}.
+
+\section{Semantic transmission order}
+
+Section 5.11 shows that semantic layer construction alone does not change what a viewer sees while the layers arrive one after another: with the layer order, the object quality of E after L0 and L1 is the same as that of A. The second use of semantics therefore changes \emph{when} each Gaussian is sent. All Gaussians of the final layered model (the union of L0 to L3) are sent in one order, and the viewer renders only the Gaussians that have arrived. To keep the two weights apart, the class weight of layer construction is written $\omega$ in this section ($\omega_{\mathrm{thing}}$ = 0.5 for E) and the object priority of transmission is written \emph{w}.
+
+\textbf{Base.} First, from every layer $L_k$ the $n_k$ Gaussians with the highest importance are sent:
+\begin{equation} B = \bigcup_{k=0}^{3} \mathrm{Top}_{n_k}\big(L_k \text{ by } I\big), \qquad n_k = \mathrm{round}(\rho\,|L_k|), \qquad \rho = 0.1 \label{eq:base}\end{equation}
+so that after 10\% of the data the viewer already has the most important Gaussians of all four layers, that is, detail learned at all four training resolutions, and not only part of L0. The base is sent layer by layer and, within a layer, by decreasing \emph{I}.
+
+\textbf{Queue position.} All other Gaussians form one queue in the order of the layered model (layer by layer, and by decreasing \emph{I} within a layer). The relative position of Gaussian \emph{i} in this queue is
+\begin{equation} t_i = \frac{r_i}{R}, \qquad R = M - |B|, \qquad i \notin B \label{eq:t}\end{equation}
+where $r_i$ is its rank (0 for the first) and \emph{R} the number of Gaussians left after the base, so $t_i \in [0, 1)$. Because $t_i$ is relative, it does not depend on the number of Gaussians of a scene.
+
+\textbf{Send time.} Every Gaussian of the queue is sent in increasing order of its send time
+\begin{equation} \tau_i = \frac{t_i}{W_i}, \qquad W_i = 1 + (w - 1)\,o_i \label{eq:tau}\end{equation}
+where $o_i$ = 1 for a thing (object) Gaussian and 0 otherwise (Section 3.3) and $w \geq 1$ is the object priority. A background Gaussian keeps its place ($W_i$ = 1, $\tau_i = t_i$); an object Gaussian is moved \emph{w} times closer to the front ($\tau_i = t_i / w$). With \emph{w} = 1 the order is the importance order after the base; this order is called \emph{imp}. As $w \to \infty$, every remaining object Gaussian is sent before any background Gaussian; this order is called \emph{sem}. Finite values in between pull objects forward by a factor \emph{w}. For example, with \emph{w} = 8 an object Gaussian in the middle of the queue ($t_i$ = 0.5) gets $\tau_i$ = 0.0625 and is sent together with the background Gaussians of the first 6\% of the queue. The order of the layer-by-layer stream of LapisGS, in which L0 is sent completely before L1, is called \emph{seq}.
+
+\textbf{Two refinements.} Two variants of the priority were also tested. The \emph{confidence-aware} priority, $W_i = 1 + (w - 1)\,o_i\,q_i$, gives less priority to Gaussians whose label confidence $q_i$ (Algorithm 3.1) is low (order w4c, with \emph{w} = 4). The \emph{budget-dependent} priority sends an object Gaussian at $\tau_i = t_i^{\,p}$ (p = 2 or 3; orders wt2 and wt3) and a background Gaussian at $\tau_i = t_i$, which is equivalent to a priority $w(t) = t^{1-p}$ that is very large for the first object Gaussians of the queue and falls to 1 at its end (for p = 3, an object at $t_i$ = 0.1 is sent at 0.001, as with \emph{w} = 100, and an object at $t_i$ = 0.9 at 0.73, as with \emph{w} = 1.2).
+
+\begin{algorithm}[htbp]
+\caption{Semantic transmission order}
+\begin{Verbatim}[fontsize=\scriptsize]
+Input: layered model L0 … L3 (M Gaussians), importance I_i, object flag o_i,
+       base share ρ = 0.1, priority w
+Output: transmission order of all M Gaussians
+1:  B ← empty list
+2:  for k = 0 … 3:  append to B the round(ρ·|L_k|) Gaussians of L_k with largest I, by decreasing I
+3:  Q ← all other Gaussians, layer by layer, by decreasing I within a layer;  R ← |Q|
+4:  for the Gaussian at rank r of Q:  t ← r / R;  W ← 1 + (w − 1)·o;  τ ← t / W
+5:  order ← B followed by Q sorted by increasing τ (stable)
+6:  return order          ▷ at budget b the viewer renders the first ⌊b·M⌋ Gaussians
+\end{Verbatim}
+\end{algorithm}
+
+\section{Automatic selection of the object priority}
+
+A larger \emph{w} brings objects earlier but delays the background, so \emph{w} trades the quality of the objects against that of the whole image. It is therefore not fixed but chosen for each scene by the rule
+\begin{equation} w^{*} = \arg\max_{w \in \{1, 2, 4, 8, \infty\}} Q_{\mathrm{obj}}(w) \quad \text{subject to} \quad Q_{\mathrm{whole}}(w) \geq Q_{\mathrm{whole}}(\mathrm{seq}) \label{eq:wstar}\end{equation}
+where $Q_{\mathrm{obj}}(w)$ and $Q_{\mathrm{whole}}(w)$ are the object and whole-image PSNR averaged over the data budgets 5\%, 10\%, …, 50\% (the data volume of the first two layers, which a viewer on a slow network sees longest), and $Q_{\mathrm{whole}}(\mathrm{seq})$ is the same quantity for the layer-by-layer order of LapisGS. In words, the rule gives the objects the strongest priority that does not make the whole image worse than the LapisGS order. To test the rule on a scene it has not seen, $w^{*}$ for a scene is chosen only from the other three scenes (leave-one-scene-out): the condition must hold in each of those scenes, and among the admissible values the one with the highest mean $Q_{\mathrm{obj}}$ over those scenes is taken. This rule was defined after the streaming results were known; the leave-one-scene-out selection is what keeps the test scene unseen. A simpler rule that was written down before the results of two scenes were available, which chooses \emph{w} from the share of object Gaussians in the late layers, is reported for comparison in Section 5.13.
+
+\section{Computational cost}
+
+The proposed method adds three preprocessing steps on the server: segmentation of the training images, multi-view voting, and the multiplication of the importance score by the class weight. These steps are run once per scene, before the layers are trained, and their results are not transmitted. The training of the layers and the size of every layer are identical to the baseline, so the transmitted data and the rendering cost on the client do not change. The extra server-side work is therefore a one-time cost; it is not free, but it does not affect the streaming itself. The semantic transmission order adds only a sort of the Gaussians by their send time, which is computed once per scene and value of \emph{w}; it changes neither the model nor the size of the transmitted data, and the viewer only has to draw the Gaussians that have arrived. In the seed-2 run of drjohnson, judged from the file times of the saved results, the multi-view voting took about one minute and the scoring and partition step, which the baseline also performs, about 1.3 minutes on an A100, while training the full model and the four layers of one variant took several hours. The segmentation of the training images was run once per scene and reused for all seeds and variants; its time was not measured separately.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Implementation: existing public code and code written in this thesis}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm}YY}
+\toprule
+\textbf{Step} & \textbf{File / function} & \textbf{Origin} \\
+\midrule
+3DGS training, rasterizer, layered training with frozen foundation & train.py, render.py (LapisGS repository) & Public code (Kerbl et al., 2023; Shi et al., 2025), unchanged \\
+Importance score I & prune.py: prune\_\allowbreak{}list, calculate\_\allowbreak{}v\_\allowbreak{}imp\_\allowbreak{}score & Public code (Fan et al., 2024), unchanged, v\_\allowbreak{}pow = 0.1 \\
+2D segmentation of training images & seg\_\allowbreak{}images.py & Written for this thesis; pretrained Mask2Former Swin-L (ADE20K) \\
+Multi-view voting (label per Gaussian) & label\_\allowbreak{}gaussians.py & Written for this thesis \\
+Score modes A-E, equal-size partition & score\_\allowbreak{}sort\_\allowbreak{}partition\_\allowbreak{}mod.py & Modified from the LapisGS partition step \\
+Experiment driver (scenes × seeds × variants) & run\_\allowbreak{}all.py & Written for this thesis \\
+Masked metrics, display resolution, statistics & eval\_\allowbreak{}absolute.py & Written for this thesis \\
+Transmission orders (seq, imp, sem, w, w4c, wt) and streaming evaluation & stream\_\allowbreak{}eval.py, stream\_\allowbreak{}samples.py & Written for this thesis \\
+Automatic \emph{w}, layer-by-layer comparison, streaming statistics & analysis/streaming/*.py & Written for this thesis \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\parbox{\linewidth}{\footnotesize The code written for this thesis is listed in Appendix A.}
+\end{table}

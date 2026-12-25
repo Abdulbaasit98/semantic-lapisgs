@@ -91,6 +91,8 @@ Full tables: `results/streaming/tables/layer_by_layer_vs_lapisgs.md` (every run 
 | `results/preregistration/` | Predictions and success criteria written before each experiment |
 | `results/compute_cost.md`, `results/logs/` | Training time, GPU and cost; seed-2 training logs |
 | `figures/` | Result figures of the thesis and the defense |
+| `thesis/` | LaTeX sources and compiled PDF of the thesis (v7, with the semantic transmission order) |
+| `presentation/` | Re-presentation slides (SMN Lab template) and the script that builds them |
 
 Model checkpoints (several GB per scene and seed) are not included.
 

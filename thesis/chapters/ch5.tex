@@ -1,0 +1,449 @@
+\chapter{Results}
+
+This chapter first reports the absolute quality of the baseline A and the proposed method E at every layer (Section 5.1), then the first layer (Section 5.2), the later layers (Section 5.3) and the cost of the method (Section 5.4). Section 5.5 covers the replication with further seeds and the pre-registered criteria, and Sections 5.6 to 5.9 explain why the resolution-aware assignment is needed and summarize the ablation. Sections 5.11 to 5.15 report the semantic transmission order (SALS): the object, whole-image and background quality after every layer compared with the LapisGS stage models, the time at which objects reach a given quality, the effect and the automatic choice of the priority \emph{w}, two refinements of \emph{w}, and rendered examples. In all tables, Δ denotes E (or another variant) minus A, object means the thing mask, and Δ values are medians of per-view differences.
+
+\section{Absolute quality per layer}
+
+Table 5.1 and Fig. 5.1 give the absolute quality of A and E, averaged over the four scenes and three seeds. Absolute quality rises strongly from layer to layer (object PSNR from about 17 dB at L0 to about 25 dB at L3), and the curves of A and E almost overlap: the difference between the two methods is small compared with the gain from one layer to the next. The object region of E is better on average at L0, L2 and L3 in both PSNR and LPIPS; the background is slightly worse at L0, L2 and L3, and the whole image is practically unchanged. Appendix C lists the absolute values of A and E for every scene, seed and layer.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Absolute quality per layer at display resolution, averaged over 4 scenes and 3 seeds (A / E)}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+\textbf{Layer} & \textbf{Object PSNR (dB)} & \textbf{Object LPIPS ↓} & \textbf{Background PSNR (dB)} & \textbf{Whole PSNR (dB)} & \textbf{Whole SSIM} \\
+\midrule
+L0 & 17.36 / 17.42 & 0.573 / 0.571 & 19.69 / 19.67 & 18.80 / 18.83 & 0.546 / 0.547 \\
+L1 & 20.93 / 20.90 & 0.449 / 0.448 & 22.99 / 23.01 & 22.17 / 22.18 & 0.698 / 0.699 \\
+L2 & 23.92 / 23.95 & 0.341 / 0.336 & 25.45 / 25.44 & 24.81 / 24.82 & 0.796 / 0.797 \\
+L3 & 24.92 / 25.02 & 0.308 / 0.301 & 26.26 / 26.22 & 25.67 / 25.68 & 0.823 / 0.823 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize A: baseline LapisGS top-down; E: proposed. Every layer is rendered at full resolution. ↓: lower is better.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\linewidth]{figures/fig_abs_psnr_obj.png}
+\caption{Absolute object PSNR per layer at display resolution for A (grey) and E (blue), three seeds (solid, dashed, dotted)}
+\end{figure}
+
+\section{Object quality in the first streamed layer}
+
+Table 5.2 answers the main question for the first layer: when only L0 has arrived and is shown at full screen size, do the important objects look better?
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{First layer L0, object region, display resolution: absolute values and differences}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{PSNR A} & \textbf{PSNR E} & \textbf{ΔPSNR} & \textbf{E better} & \textbf{LPIPS A} & \textbf{LPIPS E} & \textbf{ΔLPIPS} & \textbf{E better} \\
+\midrule
+truck & 0 & 14.62 & 14.62 & -0.002 & 14/32 & 0.5718 & 0.5697 & -0.0019† & 24/32 \\
+ & 1 & 14.61 & 14.59 & -0.024 & 14/32 & 0.5716 & 0.5709 & -0.0003 & 19/32 \\
+ & 2 & 14.63 & 14.67 & +0.032† & 23/32 & 0.5726 & 0.5690 & -0.0037† & 29/32 \\
+train & 0 & 14.21 & 14.33 & +0.124† & 25/38 & 0.5946 & 0.5945 & -0.0004 & 21/38 \\
+ & 1 & 14.31 & 14.39 & +0.083† & 27/38 & 0.5948 & 0.5927 & -0.0024† & 24/38 \\
+ & 2 & 14.23 & 14.33 & +0.069† & 24/38 & 0.5943 & 0.5932 & -0.0008 & 23/38 \\
+playroom & 0 & 19.64 & 19.74 & +0.101† & 21/29 & 0.5611 & 0.5596 & -0.0020† & 22/29 \\
+ & 1 & 19.75 & 19.81 & +0.097 & 16/29 & 0.5608 & 0.5581 & -0.0021† & 25/29 \\
+ & 2 & 19.74 & 19.75 & -0.008 & 14/29 & 0.5609 & 0.5576 & -0.0032† & 24/29 \\
+drjohnson & 0 & 20.82 & 20.94 & +0.059† & 22/33 & 0.5637 & 0.5602 & -0.0040† & 28/33 \\
+ & 1 & 20.88 & 20.96 & +0.096† & 20/33 & 0.5644 & 0.5617 & -0.0031† & 27/33 \\
+ & 2 & 20.90 & 20.90 & +0.120 & 23/33 & 0.5645 & 0.5624 & -0.0023† & 25/33 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Object (thing) region, display resolution. A, E: means over test views. Δ: median of per-view differences E − A. E better: views in which E is better. † p < 0.05, paired two-sided Wilcoxon test.}
+\end{table}
+
+\begin{itemize}
+
+\item \textbf{Perceptual quality.} The median object LPIPS of E was lower (better) than that of A in all 12 scene-seed combinations, significantly in 9 of 12. In the Deep Blending scenes, E was better in 76 \% to 86 \% of the views.
+
+\item \textbf{PSNR.} The object PSNR was significantly higher in 7 of 12 combinations, by +0.03 to +0.12 dB, and significantly lower in none. On truck, the object PSNR at L0 stayed at the level of A with seeds 0 and 1 and was slightly higher with seed 2 (+0.03 dB); there, the main benefit of E appears in the later layers.
+
+\item \textbf{Size of the effect.} The absolute differences are small (for example 14.21 to 14.33 dB on train, seed 0), and they are not visible by eye in the rendered images (Fig. 5.5). The whole-image PSNR at L0 changed by between −0.034 and +0.063 dB.
+
+\end{itemize}
+
+\section{Gains in the later layers}
+
+Table 5.3 shows the intermediate layers. At L1, E improved the object significantly on train and drjohnson with seed 1, but on truck (all three seeds) and on playroom (seeds 0 and 2) the object PSNR was significantly lower by about 0.05 to 0.07 dB. At L2, the object LPIPS was better in all 12 combinations, and on truck the object PSNR gain was large and significant in all three seeds.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Intermediate layers L1 and L2, object region, display resolution}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{L1 PSNR A / E} & \textbf{L1 ΔPSNR} & \textbf{L1 ΔLPIPS} & \textbf{L2 PSNR A / E} & \textbf{L2 ΔPSNR} & \textbf{L2 ΔLPIPS} \\
+\midrule
+truck & 0 & 18.46 / 18.42 & -0.054† & -0.0005 & 22.08 / 22.22 & +0.152† & -0.0112† \\
+ & 1 & 18.43 / 18.32 & -0.072† & -0.0015† & 22.05 / 22.17 & +0.121† & -0.0114† \\
+ & 2 & 18.55 / 18.50 & -0.049† & -0.0003 & 22.16 / 22.27 & +0.105† & -0.0108† \\
+train & 0 & 17.52 / 17.47 & +0.017 & -0.0027† & 20.26 / 20.25 & +0.073 & -0.0061† \\
+ & 1 & 17.46 / 17.58 & +0.120† & -0.0028† & 20.25 / 20.34 & +0.050 & -0.0068† \\
+ & 2 & 17.49 / 17.54 & +0.055 & -0.0034† & 20.33 / 20.41 & +0.009 & -0.0066† \\
+playroom & 0 & 23.54 / 23.47 & -0.047† & +0.0016† & 26.85 / 26.77 & -0.054 & -0.0011 \\
+ & 1 & 23.54 / 23.52 & -0.009 & +0.0004 & 26.80 / 26.80 & -0.020 & -0.0008 \\
+ & 2 & 23.59 / 23.53 & -0.060† & +0.0008 & 26.85 / 26.78 & -0.009 & -0.0009 \\
+drjohnson & 0 & 24.24 / 24.16 & +0.002 & -0.0003 & 26.47 / 26.41 & +0.021 & -0.0023† \\
+ & 1 & 24.14 / 24.22 & +0.083† & -0.0006 & 26.44 / 26.52 & +0.028 & -0.0036† \\
+ & 2 & 24.16 / 24.11 & -0.019 & +0.0006 & 26.46 / 26.46 & +0.043 & -0.0009 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize † p < 0.05, paired Wilcoxon test. Negative ΔLPIPS means E is better.}
+\end{table}
+
+At the final layer (Table 5.4), the object LPIPS of E was significantly better in all 12 combinations. The object PSNR gain was largest on truck (23.27 to 23.58 dB with seed 0, 23.23 to 23.51 dB with seed 1 and 23.27 to 23.51 dB with seed 2, better in 31, 30 and 31 of 32 views) and small or not significant on the other scenes. Fig. 5.2 shows the per-scene differences for all layers, and Fig. 5.3 shows every truck test view.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Final layer L3, object region, display resolution: absolute values and differences}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{PSNR A} & \textbf{PSNR E} & \textbf{ΔPSNR} & \textbf{E better} & \textbf{LPIPS A} & \textbf{LPIPS E} & \textbf{ΔLPIPS} & \textbf{E better} \\
+\midrule
+truck & 0 & 23.27 & 23.58 & +0.328† & 31/32 & 0.2853 & 0.2687 & -0.0162† & 32/32 \\
+ & 1 & 23.23 & 23.51 & +0.290† & 30/32 & 0.2858 & 0.2696 & -0.0163† & 32/32 \\
+ & 2 & 23.27 & 23.51 & +0.266† & 31/32 & 0.2862 & 0.2706 & -0.0152† & 32/32 \\
+train & 0 & 21.25 & 21.28 & -0.025 & 18/38 & 0.2790 & 0.2721 & -0.0054† & 31/38 \\
+ & 1 & 21.29 & 21.42 & +0.090 & 21/38 & 0.2800 & 0.2719 & -0.0084† & 33/38 \\
+ & 2 & 21.35 & 21.45 & +0.044 & 23/38 & 0.2775 & 0.2696 & -0.0089† & 30/38 \\
+playroom & 0 & 28.06 & 28.03 & +0.030 & 16/29 & 0.3260 & 0.3233 & -0.0023† & 22/29 \\
+ & 1 & 27.99 & 28.06 & +0.052 & 20/29 & 0.3254 & 0.3233 & -0.0014† & 21/29 \\
+ & 2 & 28.06 & 28.04 & +0.016 & 16/29 & 0.3248 & 0.3232 & -0.0015† & 20/29 \\
+drjohnson & 0 & 27.10 & 27.09 & +0.066 & 21/33 & 0.3431 & 0.3395 & -0.0037† & 29/33 \\
+ & 1 & 27.09 & 27.15 & +0.013 & 18/33 & 0.3446 & 0.3413 & -0.0041† & 27/33 \\
+ & 2 & 27.08 & 27.10 & +0.034 & 18/33 & 0.3426 & 0.3409 & -0.0026† & 22/33 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Object (thing) region, display resolution. A, E: means over test views. Δ: median of per-view differences E − A. E better: views in which E is better. † p < 0.05, paired two-sided Wilcoxon test.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\linewidth]{figures/fig_delta_bars.png}
+\caption{Change E − A for every scene, seed and layer (median over test views; † p < 0.05). Left: object PSNR. Middle: background PSNR. Right: object LPIPS (× 100; negative is better)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/fig_scatter_truck.png}
+\caption{Truck, seeds 0, 1 and 2: every test view, A on the horizontal axis and E on the vertical axis, at L0 (grey) and L3 (blue); marker shape shows the seed}
+\end{figure}
+
+The same gain on truck was found with the layer-resolution protocol of LapisGS (Table 5.5), where it had been predicted before training: the object PSNR increased by +0.08 dB at L1, +0.20 dB at L2 and +0.32 dB at L3. Table 5.5 also gives the truck result at display resolution for all three seeds: the gain at L2 and L3 is significant in every seed, and the small loss at L1 is also found in every seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Truck: object quality of E versus A, layer-resolution protocol (seed 0) and display resolution (seeds 0, 1 and 2)}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Layer resolution, seed 0}} & \textbf{Display resolution} \\
+\textbf{Layer} & \textbf{Object PSNR A (dB)} & \textbf{Object ΔPSNR (dB)} & \textbf{PSNR better (views)} & \textbf{LPIPS better (views)} & \textbf{ΔPSNR, seeds 0 / 1 / 2} \\
+\midrule
+L0 & 25.98 & −0.003 & 16 / 32 & 15 / 32 & −0.002 / −0.024 / +0.032† \\
+L1 & 25.71 & +0.081 & 24 / 32 & 23 / 32 & −0.054† / −0.072† / −0.049† \\
+L2 & 24.78 & +0.198 & 27 / 32 & 32 / 32 & +0.152† / +0.121† / +0.105† \\
+L3 & 23.30 & +0.320 & 31 / 32 & 32 / 32 & +0.328† / +0.290† / +0.266† \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Layer resolution: each layer evaluated at its own training resolution, as in LapisGS. Display resolution: every layer rendered at full resolution (Table 5.4). Δ: median of per-view differences; † p < 0.05.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/zoom_truck_L3.jpg}
+\caption{Truck, final layer L3, detail of the wheel: ground truth, A and E}
+\end{figure}
+
+\section{The cost of the method}
+
+Because the layer sizes are fixed, giving object details a later, sharper layer takes room from the background. Table 5.6 shows this cost at the final layer. The background PSNR of E was lower than that of A on average by 0.05 dB and significantly lower in 5 of 12 combinations (truck seeds 0, 1 and 2, playroom seed 0, drjohnson seed 0). The whole-image PSNR changed on average by about 0.01 dB; it improved significantly on truck (all three seeds) and decreased significantly on playroom with seed 0 (−0.04 dB at L3 and −0.05 dB at L2). E is therefore a redistribution of quality from the background to the objects, not a gain for the whole image.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Background and whole image at the final layer L3, display resolution}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{Bg PSNR A} & \textbf{Bg PSNR E} & \textbf{ΔPSNR} & \textbf{Whole A} & \textbf{Whole E} & \textbf{ΔPSNR} & \textbf{SSIM A} & \textbf{SSIM E} \\
+\midrule
+truck & 0 & 23.76 & 23.68 & -0.076† & 23.43 & 23.51 & +0.069† & 0.7785 & 0.7827 \\
+ & 1 & 23.69 & 23.63 & -0.064† & 23.37 & 23.44 & +0.049† & 0.7776 & 0.7818 \\
+ & 2 & 23.77 & 23.69 & -0.086† & 23.46 & 23.50 & +0.032† & 0.7780 & 0.7820 \\
+train & 0 & 21.54 & 21.53 & -0.033 & 21.57 & 21.57 & -0.024 & 0.7439 & 0.7435 \\
+ & 1 & 21.70 & 21.60 & -0.020 & 21.72 & 21.66 & +0.007 & 0.7458 & 0.7449 \\
+ & 2 & 21.66 & 21.71 & +0.103 & 21.69 & 21.73 & +0.049 & 0.7463 & 0.7464 \\
+playroom & 0 & 29.44 & 29.31 & -0.107† & 28.93 & 28.84 & -0.037† & 0.8843 & 0.8832 \\
+ & 1 & 29.37 & 29.39 & +0.009 & 28.89 & 28.93 & +0.040 & 0.8833 & 0.8830 \\
+ & 2 & 29.41 & 29.38 & -0.041 & 28.92 & 28.91 & +0.005 & 0.8839 & 0.8832 \\
+drjohnson & 0 & 30.33 & 30.25 & -0.032† & 28.71 & 28.69 & -0.004 & 0.8842 & 0.8841 \\
+ & 1 & 30.29 & 30.24 & -0.079 & 28.69 & 28.70 & +0.005 & 0.8833 & 0.8831 \\
+ & 2 & 30.24 & 30.22 & -0.010 & 28.63 & 28.64 & +0.016 & 0.8837 & 0.8837 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Bg: background (stuff) region. † p < 0.05, paired Wilcoxon test.}
+\end{table}
+
+\section{Replication with further seeds and pre-registered criteria}
+
+Repeating the full pipeline with a second and a third seed, each with a newly trained full model, new labels, a new partition and new layers, confirmed the perceptual result at L0 and L3: over the 12 scene-seed combinations, the object LPIPS of E was lower at L0 in all 12 (significant in 9) and at L3 in all 12 (all significant), and after a Holm correction across the four scenes the L3 result stayed significant in all four scenes for every seed. Table 5.7 summarizes the pre-registered criteria. The PSNR criterion for E at L0 was met for seed 0 and not for seeds 1 and 2 (2 of 4 scenes each): with seed 1, the median gain on playroom stayed similar (+0.10 dB) but was not significant (p = 0.20), because the per-view differences were more spread out; with seed 2, the significant scenes were truck and train. A stricter Holm correction across the four scenes would leave 2 significant scenes for seed 0, none for seed 1 and 2 for seed 2. No scene-seed combination showed a significantly lower object PSNR at L0. The perceptual gain is therefore the consistent result of this thesis, and the PSNR gain is reported as small and scene-dependent.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pre-registered criteria and outcomes}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.0cm}Yl}
+\toprule
+\textbf{Criterion} & \textbf{Outcome} & \textbf{Met} \\
+\midrule
+E better than A on truck from L1 (layer resolution) & +0.08 / +0.20 / +0.32 dB at L1 / L2 / L3 & Yes \\
+CS better than AS on truck at L0 and L1 (all layers res/1) & +0.02 / +0.01 dB, not significant & No \\
+E at L0, display resolution, seed 0: ≥ 3 of 4 scenes & 3 of 4 (train, playroom, drjohnson) & Yes \\
+E at L0, display resolution, seed 1: ≥ 3 of 4 scenes & 2 of 4 (train, drjohnson) & No \\
+E at L0, display resolution, seed 2: ≥ 3 of 4 scenes & 2 of 4 (truck, train) & No \\
+HR: object gain at L0 or L1 in ≥ 3 of 4 scenes, no L2/L3 loss & Losses up to −0.24 dB & No \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Why resolution-awareness is needed: the mirror effect}
+
+The opposite assignment shows why E works. On the truck scene, the variants that move objects earlier (C and D) made the object worse from L1 onward and the background better. At L3, the object PSNR was 0.23 dB lower for C and 0.42 dB lower for D than for A (Table 5.8). Variant B, which favours Gaussians seen in many views without using the semantic label, also lowered the object PSNR (−0.19 dB at L3, better in only 2 of 32 views). These variants were run as a pilot on truck with seed 0; because all of them made the object worse, they were not extended to other scenes and seeds, and the remaining compute was used for the three seeds of A and E. The stronger the push towards L0, the larger the loss, as expected from the mechanism of Section 3.5, while E, which moves object details later, improved the object.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Truck, layer-resolution protocol, seed 0 (pilot): object PSNR of B, C, D and E versus A}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+\textbf{Variant} & \textbf{Direction of objects} & \textbf{L1 ΔPSNR} & \textbf{L2 ΔPSNR} & \textbf{L3 ΔPSNR} \\
+\midrule
+A (absolute) & - & 25.71 dB & 24.78 dB & 23.30 dB \\
+B (× p, no semantics) & Visible Gaussians earlier & −0.041 & −0.093 & −0.191 \\
+C ($w_{\mathrm{thing}}$ = 2) & Earlier & −0.062 & −0.150 & −0.234 \\
+D ($w_{\mathrm{thing}}$ = 2, × p) & Earlier, stronger & −0.085 & −0.277 & −0.419 \\
+E ($w_{\mathrm{thing}}$ = 0.5) & Later & +0.081 & +0.198 & +0.320 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Δ in dB, median of per-view differences in the object region; all C, D and E values at L2-L3 have p < 0.001; B: p < 0.001 at L2 and L3.}
+\end{table}
+
+\section{Same-resolution layers remove the harm}
+
+When all layers were trained at full resolution (AS versus CS), moving objects earlier no longer harmed them at later layers. With an absolute object PSNR of 26.01 dB for AS at L0, CS was +0.02 dB higher, and the object LPIPS of CS was better in 31 of 32 truck views (median −0.0016), with no loss in later layers. The pre-registered PSNR criterion (Section 4.4) was, however, not met: the object PSNR gain at L0 and L1 (+0.02 and +0.01 dB) was not significant (p = 0.18 and 0.14). This control confirms the explanation of Section 3.5: the harm of naive priority comes from the coupling between layer index and training resolution, not from the semantic weight itself.
+
+\section{Hybrid assignment (HR)}
+
+HR increased the share of object Gaussians in L0 from 0.39 to 0.52 on truck and from 0.45 to 0.51 on playroom, and the share of Gaussians resolvable at res/8 from 0.32 to 0.54 on truck and from 0.86 to 1.00 on playroom. The quality, however, did not follow (Table 5.9). On truck, the object became worse from L1 onward by 0.16 to 0.24 dB, while the background improved by 0.14 to 0.20 dB, which is again the mirror effect. HR did not meet its pre-registered criterion, so, following the decision rule written before the experiment, it was not extended to the other scenes or seeds. An earlier run of this pilot was discarded because two training processes had written into the same output folders; the numbers above come from a clean rerun.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{HR versus A, layer-resolution protocol, seed 0: median ΔPSNR (dB)}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+\textbf{Scene / region} & \textbf{L0} & \textbf{L1} & \textbf{L2} & \textbf{L3} \\
+\midrule
+truck, object & −0.03 & −0.16† & −0.24† & −0.24† \\
+truck, background & +0.20† & +0.16† & +0.19† & +0.14† \\
+playroom, object & +0.01 & −0.07† & −0.07† & −0.02 \\
+playroom, background & +0.04 & −0.01 & −0.01 & −0.03 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize † p < 0.05, paired Wilcoxon test. Truck: 32 test views; playroom: 29.}
+\end{table}
+
+The HR result strengthens the explanation of the mirror effect. Giving L0 more object Gaussians, even ones that are large enough to be seen at res/8, does not help, because the res/8 training images do not contain the object detail that the user would notice.
+
+\section{Ablation summary}
+
+The variants of Sections 5.6 to 5.8 change one part of the assignment at a time, on the same full model, the same labels and the same layer sizes, so together they form an ablation of the method. Table 5.10 collects them for truck with seed 0. Reversing the direction of the semantic weight (C instead of E) turns the object gain into a loss; adding the visibility factor p, alone (B) or on top of the semantic weight (D), makes the object worse; restricting L0 to Gaussians that are resolvable at res/8 (HR) does not help either. Removing the coupling between layer index and training resolution (CS versus AS) removes the harm of moving objects earlier. Only lowering the object weight below one (E) improves the object, and this gain was reproduced with three seeds at display resolution (+0.33, +0.29 and +0.27 dB at L3; Table 5.4).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ablation summary, truck, layer-resolution protocol, seed 0: median ΔPSNR versus the reference (dB)}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.3cm}}
+\toprule
+\textbf{Component tested} & \textbf{Comparison} & \textbf{Obj. L1} & \textbf{Obj. L2} & \textbf{Obj. L3} & \textbf{Bg L3} & \textbf{Obj. better L3} \\
+\midrule
+Semantic weight, objects earlier & C ($w_{\mathrm{thing}}$ = 2) vs A & −0.06† & −0.15† & −0.23† & +0.05† & 0 / 32 \\
+Semantic weight, objects later & E ($w_{\mathrm{thing}}$ = 0.5) vs A & +0.08† & +0.20† & +0.32† & −0.07† & 31 / 32 \\
+Visibility factor alone & B (× p) vs A & −0.04 & −0.09† & −0.19† & −0.01 & 2 / 32 \\
+Visibility added to semantics & D ($w_{\mathrm{thing}}$ = 2, × p) vs A & −0.09† & −0.28† & −0.42† & +0.03 & 0 / 32 \\
+Resolvable Gaussians in L0 & HR vs A & −0.16† & −0.24† & −0.24† & +0.14† & -- \\
+Layer–resolution coupling removed & CS vs AS (all layers res/1) & +0.01 & +0.02 & +0.02 & +0.03† & 22 / 32 \\
+\midrule
+Training randomness (display resolution) & E vs A, seeds 0 / 1 / 2 & −0.05† / −0.07† / −0.05† & +0.15† / +0.12† / +0.11† & +0.33† / +0.29† / +0.27† & −0.08† / −0.06† / −0.09† & 31 / 30 / 31 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize Median of per-view differences in dB; † p < 0.05, paired Wilcoxon test (32 views). The reference is A, except for CS, whose reference is AS. --: not reported for HR. B, C, D, HR, AS and CS were run with seed 0 only (pilot); the last row repeats E with three seeds at display resolution.}
+\end{table}
+
+\section{Qualitative results}
+
+Fig. 5.5 shows the first layer of every scene at full screen size, and Fig. 5.6 shows a signed error map for truck at L3. The differences between A and E are small and mostly not visible by eye, which agrees with the small numbers above; the error map shows that E is closer to the photo on the truck (green) and slightly further away in parts of the background (red), the same trade-off as in Table 5.6. Renderings of all layers for every scene are given in Appendix B. Fig. 5.7 makes the differences visible at the final layer. For each scene, two windows inside the object mask were chosen automatically: the window where E is closest to the photo compared with A (green) and, for balance, the window where A is closest compared with E (red). In the green windows E is better by +0.85 dB (truck), +0.51 dB (train), +0.39 dB (playroom), +1.22 dB (drjohnson); in the red windows A is better by 0.52 dB, 0.55 dB, 0.50 dB, 1.25 dB. In the green windows, object structures such as the boards of the truck bed, the panels and handrail of the locomotive and the door frame in drjohnson are closer to the photo in E; the red windows show other object parts where A is closer, so the figure shows a redistribution of detail rather than a uniform gain. These windows illustrate the statistics of Tables 5.2 to 5.4; they are not evidence on their own.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\linewidth]{figures/fig_l0cmp.jpg}
+\caption{First layer L0 shown at full screen size for all scenes: ground truth, A, E and |E − A| × 8}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\linewidth]{figures/err_truck_L3.jpg}
+\caption{Truck, L3: A, E and signed error map (green: E closer to the photo; red: A closer)}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/visible_truck.png}\par\smallskip
+\includegraphics[width=\linewidth]{figures/visible_train.png}\par\smallskip
+\includegraphics[width=\linewidth]{figures/visible_playroom.png}\par\smallskip
+\includegraphics[width=\linewidth]{figures/visible_drjohnson.png}
+\caption{Visible differences at L3 (seed 1, test view 0). Green box: window inside the object where E is closest to the photo compared with A; red box: window where A is closest compared with E. Numbers: object PSNR inside the box.}
+\end{figure}
+
+\section{Semantic transmission order: quality after every layer}
+
+This and the following sections evaluate the semantic transmission order of Section 3.7 on the final model E, with \emph{w} chosen by the leave-one-scene-out rule of Section 3.8 (\emph{w}* = 8 for truck, train and drjohnson, \emph{w}* = ∞ for playroom); this combination is SALS. The reference is the real LapisGS viewer, that is, the stage models of A: after 25\% of the data the viewer shows the L0 model, after 50\% the L0+L1 model, and so on (Section 4.6). SALS is evaluated at the same data volumes, 25\%, 50\%, 75\% and 100\% of the Gaussians. In addition, E sent with the layer order (seq), whose stage models are those of Table 5.1, shows the effect of semantic layer construction alone. All values are means of the 12 scene-seed combinations; in brackets are the difference to LapisGS and the number of combinations in which it is significantly better / worse (paired Wilcoxon test over the test views, p < 0.05).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Object quality after every layer: LapisGS, E sent layer by layer, and SALS (12 scene-seed combinations)}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccc}
+\toprule
+\textbf{Metric} & \textbf{Method} & \textbf{L0 (25\%)} & \textbf{L1 (50\%)} & \textbf{L2 (75\%)} & \textbf{L3 (100\%)} \\
+\midrule
+Object PSNR (dB) & LapisGS (A, layer by layer) & 17.36 & 20.93 & 23.92 & 24.92 \\
+ & E, layer by layer & 17.42 (+0.06) & 20.90 (−0.02) & 23.95 (+0.03) & 25.02 (+0.10) \\
+ & \textbf{SALS} & \textbf{20.91} (+3.55, 12/0) & \textbf{22.91} (+1.98, 10/0) & 24.39 (+0.47, 8/0) & 25.02 (+0.10) \\
+\midrule
+Object LPIPS ↓ & LapisGS & 0.573 & 0.449 & 0.341 & 0.308 \\
+ & \textbf{SALS} & \textbf{0.415} (12/0) & \textbf{0.354} (12/0) & \textbf{0.318} (12/0) & \textbf{0.301} (12/0) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize LapisGS: stage models of A (L0, L0+L1, L0–L2, full). SALS: final model E, semantic order with \emph{w}* chosen leave-one-scene-out, first 25 / 50 / 75 / 100\% of the order. At 100\% SALS and E layer by layer are the same model. 95\% confidence interval of the L0 object gain over the 12 runs: [+2.32, +4.79] dB.}
+\end{table}
+
+Table 5.11 shows the main result of the semantic transmission order. With a quarter of the data, the objects are 3.55 dB sharper than in the LapisGS viewer (20.91 dB instead of 17.36 dB), with an object LPIPS of 0.415 instead of 0.573, and both are significantly better in all 12 combinations. After half of the data the object is still 1.98 dB better (10 of 12 significant), after three quarters 0.47 dB; at the end all Gaussians have arrived and SALS is the final model E. Object LPIPS is lower than in LapisGS after every layer in all 12 combinations. E sent layer by layer, in contrast, is practically equal to LapisGS after L0 and L1 (+0.06 and −0.02 dB): semantic layer construction alone does not bring objects earlier, and the early gain comes from the transmission order. Fig. 5.8 shows the whole stream.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_sals_object_curve.png}
+\caption{Object PSNR against the share of data received, mean of 12 runs: SALS (orange), the layer order on the final model E with the Gaussians that have not arrived hidden (lavender), and the LapisGS stage models (grey squares). Shaded: the first two layers' data volume}
+\end{figure}
+
+\section{Cost of the semantic order and time to object quality}
+
+The object gain is paid by the background, which arrives later. Table 5.12 gives the whole image and the background.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Whole-image and background PSNR (dB) after every layer, LapisGS and SALS (12 scene-seed combinations)}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{L0 whole / background} & \textbf{L1 whole / background} & \textbf{L2 whole / background} & \textbf{L3 whole} \\
+\midrule
+LapisGS & 18.80 / 19.69 & 22.17 / 22.99 & 24.81 / 25.45 & 25.67 \\
+SALS & 18.91 / 18.22 & 20.91 / 20.20 & 24.48 / 24.65 & 25.68 \\
+Difference & +0.11 / −1.47 & −1.26 / −2.78 & −0.33 / −0.80 & +0.01 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+After L0 the whole image is at the LapisGS level (+0.11 dB) while the background is 1.47 dB lower. After L1 the cost is largest: the background is 2.78 dB lower and the whole image 1.26 dB lower than the L0+L1 model of LapisGS. After L2 the differences are smaller (−0.33 and −0.80 dB), and at the end they vanish. Averaged over the data budgets 5\% to 50\%, the quantity used by the selection rule, the whole image of SALS is 0.73 dB higher than with the layer order of LapisGS on the same final model (significantly better in 6 and worse in none of the 12 combinations), and the background is 0.78 dB lower (better in 3, worse in 9). The semantic order therefore redistributes quality from the background to the objects during the stream; it does not improve every region at once.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Object PSNR (dB) per scene after L0 and L1 (mean of 3 seeds), and the data that SALS needs to reach the object quality of the LapisGS L0+L1 model}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+\textbf{Scene} & \textbf{LapisGS L0} & \textbf{SALS L0} & \textbf{LapisGS L1} & \textbf{SALS L1} & \textbf{SALS needs} & \textbf{Earlier by} \\
+\midrule
+truck & 14.62 & 21.34 & 18.48 & 22.91 & 10\% & 5× \\
+train & 14.25 & 16.36 & 17.49 & 18.41 & 30\% & 1.7× \\
+playroom & 19.71 & 22.05 & 23.56 & 24.86 & 20\% & 2.5× \\
+drjohnson & 20.87 & 23.91 & 24.18 & 25.46 & 15\% & 3.3× \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize SALS needs: the smallest data budget at which the object PSNR of SALS reaches that of the LapisGS L0+L1 model (50\% of the data).}
+\end{table}
+
+Table 5.13 shows that the gain holds in every scene. It is largest on truck (+6.7 dB after L0), where one large object fills the view, and smallest on train (+2.1 dB), whose dark locomotive stays difficult for every order. Read the other way, SALS reaches the object quality that LapisGS has after two layers with 10\% (truck), 15\% (drjohnson), 20\% (playroom) and 30\% (train) of the data, so the important objects appear at the same quality 1.7 to 5 times earlier. At 10\% of the data, the object PSNR is 19.1 dB with SALS and 14.8 dB with the layer order.
+
+\section{Effect of the priority w and its automatic choice}
+
+Table 5.14 compares all orders on the final model E at 25\% of the data. Here the reference is the layer order seq on the same final model, with the Gaussians that have not arrived hidden; its values are lower than those of the LapisGS L0 model (15.49 instead of 17.36 dB for the object), because the L0 Gaussians of the final model were adapted to the later layers (their opacity is not frozen).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{All transmission orders on model E at 25\% of the data, mean of 12 runs (PSNR, dB)}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Order} & \textbf{Object} & \textbf{Whole} & \textbf{Background} \\
+\midrule
+seq (layer order) & 15.49 & 17.03 & 18.03 \\
+imp (\emph{w} = 1) & 20.16 & 19.30 & 18.95 \\
+\emph{w} = 2 & 20.41 & 19.32 & 18.88 \\
+\emph{w} = 4 & 20.74 & 19.26 & 18.71 \\
+\emph{w} = 8 & 20.94 & 19.11 & 18.47 \\
+sem (\emph{w} = ∞) & 21.12 & 18.53 & 17.70 \\
+wt3 (\emph{w}(t), p = 3) & 20.81 & 19.16 & 18.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The base alone (imp) already improves all three regions over the layer order, because the viewer receives the most important Gaussians of every layer instead of the first quarter of the model. From \emph{w} = 1 to \emph{w} = ∞ the object rises monotonically from 20.16 to 21.12 dB and the background falls from 18.95 to 17.70 dB: \emph{w} is a real control of the trade-off between the object and the rest of the scene. Fig. 5.9 shows this trade-off per scene over the first two layers' data volume, together with the value chosen by the rule of Section 3.8.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sals_tradeoff.png}
+\caption{Object against whole-image PSNR, averaged over the data budgets 5–50\%, for \emph{w} = 1, 2, 4, 8, ∞ on model E (pooled over views and seeds). Dashed: layer order of LapisGS; star: \emph{w} chosen from the other three scenes}
+\end{figure}
+
+The leave-one-scene-out rule chose \emph{w} = 8 for truck, train and drjohnson and \emph{w} = ∞ for playroom. The choice for playroom is a near tie: on the other three scenes, sem and \emph{w} = 8 differ by 0.01 dB in mean object PSNR, and sem satisfies the condition there. On playroom itself, however, sem falls about 0.3 dB below the layer order on the whole image (Fig. 5.9), so the condition of Eq. (3.7) does not hold for every held-out scene; \emph{w} = 8 would have been the safer choice. Over the data budgets 5\% to 50\%, evaluated on the held-out scenes, SALS reaches an object PSNR of 20.67 dB and an object LPIPS of 0.420; compared with the layer order this is +3.89 dB (12/0) and a lower LPIPS (12/0), with the whole image +0.73 dB (6/0) and the background −0.78 dB (3/9), and compared with sending all objects first (sem on E) the object is the same while the whole image (+0.17 dB, 9/0) and the background (+0.21 dB, 9/0) are better.
+
+The simpler, pre-registered rule, which chooses \emph{w} from the share of object Gaussians in the late layers, $r = (f_2 + f_3)/(f_0 + f_1)$, was within one step of the best admissible \emph{w} in all four scenes for model E (prediction P1, 4/4), and its whole-image quality was higher than that of sem in all four scenes (P3, 4/4). It chose milder priorities (\emph{w} = 8 for truck and 2 for the other scenes) than the leave-one-scene-out rule.
+
+\section{Refinements of the priority}
+
+\textbf{Budget-dependent priority.} The orders wt2 and wt3 (Section 3.7) were run on model E for all 12 combinations. Averaged over all budgets, wt3 reaches the same object quality as \emph{w} = 4 with more of the whole image in train (object 18.25 vs 18.28 dB, whole 18.30 vs 18.23 dB), playroom (24.36 vs 24.36 dB, whole 24.00 vs 23.77 dB) and drjohnson (25.14 vs 25.15 dB, whole 24.89 vs 24.76 dB); on truck a constant \emph{w} = 8 is better. Of the three pre-registered predictions, one was met (P3: wt2 or wt3 is not dominated by any constant \emph{w}, 3 of 4 scenes) and two were not (P1: the whole image of wt2 within 0.10 dB of imp, 2 of 4; P2: the object of wt2 at least that of \emph{w} = 2, 1 of 4, practically equal on average). The budget-dependent priority moves the trade-off curve outward in three scenes but does not remove the trade-off.
+
+\textbf{Confidence-aware priority.} The order w4c, which scales the priority by the label confidence, behaved like a constant \emph{w} of about 3: it lost slightly less background than \emph{w} = 4 in three of four scenes for model E, with a correspondingly smaller object gain.
+
+\section{Qualitative streaming results}
+
+Fig. 5.10 shows the red-box region of one test view of every scene after 25\% of the data, sent with the layer order (seq), the importance order (imp) and the semantic order sem; SALS uses sem for playroom and \emph{w} = 8, between imp and sem, for the other scenes. The box was placed automatically where sem gains most over seq. With the layer order the truck, the locomotive and the door of drjohnson are broken into blurred fragments; with the semantic orders they are recognisable and close to the photo. The locomotive of train remains blurred for every order, in line with its smaller gain in Table 5.13. Fig. 5.11 shows the full truck view at 10, 25 and 50\% of the data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/fig_sals_zoom.png}
+\caption{Red-box zoom at 25\% of the data, model E, seed 0, one test view per scene: layer order (seq), importance order (imp), semantic order (sem) and ground truth; object PSNR inside the box above each crop}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sals_truck_orders.png}
+\caption{Truck, model E, seed 0, one test view at 10, 25 and 50\% of the data and ground truth; rows: seq, imp and sem; object and whole-image PSNR above each image}
+\end{figure}
+
+\section{Discussion}
+
+The results tell one consistent story. In a resolution-coupled layered representation, where a Gaussian is put decides both when it arrives and how sharply it can be learned. Holding back the fine details of important objects for higher-resolution layers (E) lets each layer use its Gaussians for what its resolution can represent: the object then becomes perceptually cleaner in the first layer and sharper in the later layers, at a small cost to the background. Pushing important objects into the earliest layer instead freezes them in a blurred state (C, D and HR), and the mirror effect follows.
+
+The size of the effect must be stated clearly. The absolute quality of A and E differs by about 0.1 dB in object PSNR, which is much smaller than the gain from one layer to the next, and the differences are not visible by eye in most images. The consistent part of the result is the perceptual quality of objects, which improved in every scene and seed (12 of 12) at the first and the last layer. For a user on a slow network, the practical conclusion is that the semantic rule for progressive 3DGS should not be ``important objects first'' but ``important objects at the resolution where they can be learned''. The gain comes without extra transmitted data, because the layer sizes are unchanged.
+
+The semantic transmission order changes this picture for the early layers. Because the layer order of LapisGS sends L0 completely before any Gaussian of L1, semantic layer construction can only change which object detail is learned at which resolution, not when it arrives; E sent layer by layer is therefore equal to LapisGS after L0 and L1. Sending a base from every layer and then the object Gaussians with an automatically chosen priority makes the objects 3.55 dB sharper after a quarter of the data and lets them appear 1.7 to 5 times earlier, in every scene and seed, while the whole image stays at the LapisGS level after L0 and on average over the first two layers. The price is a later background, which is largest at exactly half of the data (−2.78 dB) and which \emph{w} controls but does not remove. The two uses of semantics play different roles: layer construction (E) decides at which resolution object detail is learned and gives the slightly sharper final model, and the transmission order decides when the objects arrive and gives the large gain in the early layers.

@@ -1,0 +1,52 @@
+\chapter{Object Quality of LapisGS and SALS for Every Scene and Seed}
+Tables D.1 and D.2 list the object PSNR and object LPIPS after the first two layers (25\% and 50\% of the data) for every scene and seed: the LapisGS stage models (A, L0 and L0+L1) and SALS (final model E, semantic order with \emph{w}* chosen leave-one-scene-out). The means are those of Table 5.11.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Object PSNR (dB) and object LPIPS after L0 (25\% of the data), LapisGS / SALS}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{PSNR LapisGS} & \textbf{PSNR SALS} & \textbf{LPIPS LapisGS} & \textbf{LPIPS SALS} \\
+\midrule
+truck & 0 & 14.62 & 21.33 & 0.572 & 0.317 \\
+truck & 1 & 14.61 & 21.29 & 0.572 & 0.317 \\
+truck & 2 & 14.63 & 21.40 & 0.573 & 0.316 \\
+train & 0 & 14.21 & 16.41 & 0.595 & 0.448 \\
+train & 1 & 14.31 & 16.29 & 0.595 & 0.448 \\
+train & 2 & 14.23 & 16.39 & 0.594 & 0.447 \\
+playroom & 0 & 19.64 & 22.05 & 0.561 & 0.459 \\
+playroom & 1 & 19.75 & 22.04 & 0.561 & 0.461 \\
+playroom & 2 & 19.74 & 22.05 & 0.561 & 0.457 \\
+drjohnson & 0 & 20.82 & 23.87 & 0.564 & 0.435 \\
+drjohnson & 1 & 20.88 & 23.88 & 0.564 & 0.438 \\
+drjohnson & 2 & 20.90 & 23.99 & 0.565 & 0.439 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Object PSNR (dB) and object LPIPS after L1 (50\% of the data), LapisGS / SALS}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Scene} & \textbf{Seed} & \textbf{PSNR LapisGS} & \textbf{PSNR SALS} & \textbf{LPIPS LapisGS} & \textbf{LPIPS SALS} \\
+\midrule
+truck & 0 & 18.46 & 22.97 & 0.427 & 0.279 \\
+truck & 1 & 18.43 & 22.89 & 0.429 & 0.280 \\
+truck & 2 & 18.55 & 22.88 & 0.425 & 0.281 \\
+train & 0 & 17.52 & 18.41 & 0.452 & 0.390 \\
+train & 1 & 17.46 & 18.38 & 0.452 & 0.389 \\
+train & 2 & 17.49 & 18.45 & 0.451 & 0.388 \\
+playroom & 0 & 23.54 & 24.92 & 0.464 & 0.371 \\
+playroom & 1 & 23.54 & 24.84 & 0.463 & 0.372 \\
+playroom & 2 & 23.59 & 24.81 & 0.464 & 0.370 \\
+drjohnson & 0 & 24.24 & 25.39 & 0.452 & 0.375 \\
+drjohnson & 1 & 24.14 & 25.50 & 0.455 & 0.377 \\
+drjohnson & 2 & 24.16 & 25.49 & 0.456 & 0.377 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent{\footnotesize Source: results/streaming/tables/layer\_\allowbreak{}by\_\allowbreak{}layer\_\allowbreak{}vs\_\allowbreak{}lapisgs.md (section 3). LPIPS: lower is better.}

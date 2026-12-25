@@ -1,0 +1,84 @@
+% Compile with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[left=40mm,right=30mm,top=30mm,bottom=30mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}   % Times New Roman equivalent; use {Times New Roman} if installed
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\newfontfamily\koreanfont{Noto Serif CJK KR}
+\newenvironment{korean}{\koreanfont}{}
+\usepackage{setspace}\setstretch{1.8}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array,float,fancyvrb,url,longtable}\def\UrlBreaks{\do\/\do-\do.\do_}\emergencystretch=2em
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}\captionsetup{font=small,labelsep=space}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\fontsize{18}{22}\selectfont\bfseries}{\thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\fontsize{13}{16}\selectfont\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\fontsize{11}{14}\selectfont}{\thesubsection}{0.5em}{}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{float}\newfloat{algorithm}{htbp}{loa}[chapter]\floatname{algorithm}{Algorithm}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\contentsname}{Table of Contents}
+
+\begin{document}
+\newgeometry{margin=30mm}
+\begin{titlepage}
+\noindent{\large Master Thesis}\par\vspace{2.5cm}
+\begin{center}
+{\fontsize{22}{28}\selectfont\bfseries Semantic-Aware Layer Assignment for Progressive 3D Gaussian Splatting Streaming\par}\vspace{2cm}
+{\fontsize{18}{22}\selectfont by\par\vspace{0.3cm} Abduganiev Abdulvosit\par}\vspace{2.5cm}
+{\fontsize{17}{20}\selectfont February 2027\par}\vfill
+{\fontsize{17}{22}\selectfont Department of Integrated IT Engineering\par The Graduate School\par Seoul National University of Science and Technology\par}
+\end{center}
+\end{titlepage}
+
+\null\thispagestyle{empty}\newpage   % blank sheet
+\begin{titlepage}
+\noindent{\large Master Thesis}\par\vspace{2.5cm}
+\begin{center}
+{\fontsize{22}{28}\selectfont\bfseries Semantic-Aware Layer Assignment for Progressive 3D Gaussian Splatting Streaming\par}\vspace{2cm}
+{\fontsize{18}{22}\selectfont by\par\vspace{0.3cm} Abduganiev Abdulvosit\par}\vspace{2.5cm}
+{\fontsize{17}{20}\selectfont February 2027\par}\vfill
+{\fontsize{17}{22}\selectfont Department of Integrated IT Engineering\par The Graduate School\par Seoul National University of Science and Technology\par}
+\end{center}
+\end{titlepage}
+
+\begin{titlepage}\centering
+{\Large\bfseries Semantic-Aware Layer Assignment for Progressive 3D Gaussian Splatting Streaming\par}\vspace{0.8cm}
+by\par Abduganiev Abdulvosit\par\vspace{1cm}
+A Master Thesis submitted to the Department of Integrated IT Engineering at the Graduate School of Seoul National University of Science and Technology in partial fulfillment of the requirements for the degree of Master of Engineering\par\vspace{1cm}
+February 2027\par\vspace{0.4cm}
+Approved by \quad Dong Ho Kim \quad (signature)\par Advisor\par\vspace{1.2cm}
+This certifies that the master thesis of\par Abduganiev Abdulvosit is approved.\par\vspace{1cm}
+Committee Chairman: \quad Gyemin Lee \quad (signature)\par\vspace{0.3cm}
+Committee Member: \quad Hyun Min Jung \quad (signature)\par\vspace{0.3cm}
+Committee Member: \quad Dong Ho Kim \quad (signature)\par\vfill
+The Graduate School\par Seoul National University of Science and Technology\par February 2027\par
+\end{titlepage}
+\restoregeometry
+
+\pagenumbering{roman}
+\input{chapters/abstract}
+\input{chapters/ai_declaration}
+{\setstretch{1.3}\tableofcontents\listoftables\listoffigures}
+\clearpage\pagenumbering{arabic}
+
+\input{chapters/ch1}
+\input{chapters/ch2}
+\input{chapters/ch3}
+\input{chapters/ch4}
+\input{chapters/ch5}
+\input{chapters/ch6}
+
+\input{chapters/references}
+\appendix
+\renewcommand{\thechapter}{\Alph{chapter}}
+\input{chapters/appendix}
+\input{chapters/appendix_c}
+\input{chapters/appendix_d}
+\input{chapters/korean_abstract}
+\end{document}
