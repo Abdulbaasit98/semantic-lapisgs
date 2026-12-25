@@ -1,12 +1,106 @@
 # Semantic-Aware Layer Assignment for Progressive 3D Gaussian Splatting Streaming
 
-Code, results and figures of the M.S. thesis of **Abduganiev Abdulvosit** (Department of Integrated IT Engineering, Seoul National University of Science and Technology; advisor Prof. Dong Ho Kim), February 2027.
+**Important objects first — earlier, sharper, faster.** Code, results, thesis and slides of the M.S. thesis of **Abduganiev Abdulvosit** (Smart Media & Network Lab, Department of Integrated IT Engineering, Seoul National University of Science and Technology; advisor Prof. Dong Ho Kim), February 2027.
 
-The method adds a semantic class weight to the importance score that builds the four layers of [LapisGS](https://github.com/nus-vv-streams/lapis-gs) (top-down mode). Every Gaussian is labelled as object (*thing*) or background (*stuff*) by Mask2Former (ADE20K) segmentation and contribution-weighted multi-view voting. The proposed variant **E** gives object Gaussians the weight **w = 0.5** (background w = 1), so that their fine details are trained in the higher-resolution layers, while the layer sizes — and therefore the transmitted bytes — stay exactly as in the baseline **A**.
+Layered 3D Gaussian Splatting ([LapisGS](https://github.com/nus-vv-streams/lapis-gs)) streams a scene as four cumulative layers L0 → L3. On a slow network the viewer looks at the first layers for a long time, and there the important objects are blurry, because the layers are built and sent by photometric importance only. This repository uses **semantics in two places**:
 
-After the defense (December 2026) the semantics is also used in **transmission**: a new sending order (base from every layer → objects with a priority w → the rest), with w chosen automatically per scene. Layer construction (E) plus semantic transmission is called **SALS** (semantic-aware layered streaming); see [the SALS section](#semantic-transmission-order--sals-december-2026).
+1. **Layer construction (offline):** every Gaussian is labelled object (*thing*) or background (*stuff*) from Mask2Former (ADE20K) segmentations by contribution-weighted multi-view voting, and object Gaussians get the class weight ω = 0.5 in the layer score (model **E**), so that their fine detail is trained in the higher-resolution layers.
+2. **Transmission order (online, no retraining):** the 10 % most important Gaussians of **every** layer are sent first, then the object Gaussians with a priority **w**, then the rest; **w is chosen automatically** for each scene as the strongest priority that keeps the whole image at least at the level of the LapisGS order.
 
-## Main result (4 scenes × 3 seeds = 12 runs, display resolution)
+Together this is **SALS** (semantic-aware layered streaming).
+
+![SALS overview](figures/sals_overview.png)
+
+## Highlights (4 scenes × 3 seeds = 12 runs, vs. the real LapisGS viewer at the same amount of data)
+
+| | LapisGS | **SALS** |
+|---|---|---|
+| Object PSNR after L0 (25 % of the data) | 17.36 dB | **20.91 dB** (+3.55, better in 12/12 runs) |
+| Object LPIPS after L0 (lower is better) | 0.573 | **0.415** (12/12) |
+| Object PSNR after L1 (50 %) | 20.93 dB | **22.91 dB** (+1.98, 10/12) |
+| Data needed for LapisGS's two-layer object quality | 50 % | **10–30 %** (1.7–5× earlier) |
+| Whole image after L0 | 18.80 dB | 18.91 dB (not worse) |
+| Background after L0 / L1 (the cost) | 19.69 / 22.99 dB | 18.22 / 20.20 dB (−1.47 / −2.78) |
+
+No retraining for the transmission order, no extra transmitted data, LapisGS-compatible layers.
+
+## Method
+
+### Transmission order
+
+![Transmission orders](figures/sals_transmission_order.png)
+
+| Step | Formula | Meaning |
+|---|---|---|
+| Base | B = ∪ₖ Top_{n_k}(L_k by I), n_k = round(0.1·\|L_k\|) | the most important 10 % of every layer → a coarse but complete scene |
+| Queue | t_i = r_i / R | position of every other Gaussian in the layer-then-importance queue (0 = front) |
+| Send time | τ_i = t_i / W_i, W_i = 1 + (w − 1)·o_i | background keeps its place, objects (o_i = 1) move w times closer to the front; w = 1 is `imp`, w = ∞ is `sem` |
+| Automatic w | w* = argmax_{w∈{1,2,4,8,∞}} Q_obj(w) s.t. Q_whole(w) ≥ Q_whole(LapisGS order) | Q = mean PSNR over budgets 5–50 %; chosen leave-one-scene-out → truck 8, train 8, playroom ∞, drjohnson 8 |
+
+Also tested: confidence-weighted priority `w4c` (W_i = 1 + (w − 1)·o_i·q_i) and budget-dependent priority `wt2`/`wt3` (τ_i = t_i^p for objects).
+
+## Results of SALS
+
+### Layer by layer (mean of 12 runs; (k/l) = runs significantly better / worse, paired Wilcoxon over test views, p < 0.05)
+
+| Object PSNR (dB) | L0 (25 %) | L1 (50 %) | L2 (75 %) | L3 (100 %) |
+|---|---|---|---|---|
+| LapisGS (A, layer by layer) | 17.36 | 20.93 | 23.92 | 24.92 |
+| E, layer by layer | 17.42 | 20.90 | 23.95 | 25.02 |
+| **SALS** (E + automatic w) | **20.91** (+3.55, 12/0) | **22.91** (+1.98, 10/0) | 24.39 (+0.47, 8/0) | 25.02 |
+
+| Object LPIPS ↓ | L0 | L1 | L2 | L3 |
+|---|---|---|---|---|
+| LapisGS | 0.573 | 0.449 | 0.341 | 0.308 |
+| **SALS** | **0.415** (12/0) | **0.354** (12/0) | **0.318** (12/0) | **0.301** (12/0) |
+
+| Whole / background PSNR (dB) | L0 | L1 | L2 | L3 whole |
+|---|---|---|---|---|
+| LapisGS | 18.80 / 19.69 | 22.17 / 22.99 | 24.81 / 25.45 | 25.67 |
+| SALS | 18.91 / 18.22 | 20.91 / 20.20 | 24.48 / 24.65 | 25.68 |
+
+E sent layer by layer equals LapisGS in L0–L1: the early gain comes from the transmission order.
+
+![Object PSNR vs data received](figures/fig_sals_object_curve.png)
+
+### Per scene (object PSNR, mean of 3 seeds)
+
+| Scene | LapisGS L0 | SALS L0 | LapisGS L1 | SALS L1 | SALS needs for LapisGS-L1 quality |
+|---|---|---|---|---|---|
+| truck | 14.62 | **21.34** | 18.48 | **22.91** | 10 % (5×) |
+| train | 14.25 | **16.36** | 17.49 | **18.41** | 30 % (1.7×) |
+| playroom | 19.71 | **22.05** | 23.56 | **24.86** | 20 % (2.5×) |
+| drjohnson | 20.87 | **23.91** | 24.18 | **25.46** | 15 % (3.3×) |
+
+### Visual results (model E, 25 % of the data)
+
+Red-box zoom on the object, every scene: LapisGS order (`seq`), importance order (`imp`), objects first (`sem`) and ground truth. SALS uses `sem` for playroom and w = 8 (between `imp` and `sem`) for the other scenes.
+
+![Red-box zoom, model E](figures/sals_redbox_zoom_E.png)
+
+<details>
+<summary>Full views at 10 / 25 / 50 % of the data, all scenes (model E)</summary>
+
+![Full views, model E](figures/sals_redbox_grid_E.png)
+
+</details>
+
+### Effect of w and its automatic choice
+
+Larger w → sharper objects, less background (at 25 %, model E: object 20.16 → 20.41 → 20.74 → 20.94 → 21.12 dB and background 18.95 → 18.88 → 18.71 → 18.47 → 17.70 dB for w = 1, 2, 4, 8, ∞).
+
+![Trade-off per scene](figures/fig_sals_tradeoff.png)
+
+### Costs and limitations (reported openly)
+
+* The background arrives later: −1.47 dB after L0 and −2.78 dB after L1; the whole image is −1.26 dB at exactly 50 %. Averaged over 5–50 % the whole image is +0.73 dB above the LapisGS order (6/0).
+* On playroom itself the chosen w = ∞ falls about 0.3 dB below the LapisGS order on the whole image; the selection rule was defined after the results and is validated leave-one-scene-out on four scenes.
+* Bytes of LapisGS opacity updates are not counted (in favour of LapisGS); "slow network" means a small data budget, not a measured network trace.
+* Pre-registrations: `results/preregistration/PREDICTIONS_AUTO_W.txt`, `PREDICTIONS_TIME_W.txt`; outcomes in `results/streaming/autow/`. Full tables: `results/streaming/tables/layer_by_layer_vs_lapisgs.md`.
+
+## Layer assignment study (semantics in layer construction only)
+
+### Layer models A and E, sent layer by layer (12 runs, display resolution)
 
 | Metric (A / E) | L0 | L1 | L2 | L3 |
 |---|---|---|---|---|
@@ -34,35 +128,12 @@ Means over the 12 runs; (k/12) = runs in which E is better.
 
 Pushing objects into the early, low-resolution layers makes them worse (*mirror effect*: the background improves instead); removing the coupling between layer and training resolution removes the harm. The pilots were not extended to more scenes or seeds because all of them made the object worse.
 
-## Semantic transmission order — SALS (December 2026)
+Pushing objects into the early, low-resolution layers makes them worse (*mirror effect*), because L0 is trained on 1/8-size images and then frozen; E (ω = 0.5) moves object detail to sharper layers instead. Alone, this changes the early layers very little — which motivated the semantic transmission order above.
 
-No retraining: the final model E is sent in a new order, and the viewer renders only the Gaussians received so far (budget b = 5 %, 10 %, …, 100 % of the Gaussians; unsent Gaussians get opacity 0).
+## Thesis and slides
 
-1. **Base:** the 10 % most important Gaussians (by I) of **every** layer L0–L3.
-2. **Queue:** all other Gaussians in LapisGS order (layer, then I); position t = rank / number left.
-3. **Send time:** τ = t / W, with W = w for object Gaussians and W = 1 for background. w = 1 is `imp`, w = ∞ is `sem`.
-4. **Automatic w:** w* = argmax over w ∈ {1, 2, 4, 8, ∞} of the object PSNR (mean over 5–50 %), subject to whole-image PSNR ≥ LapisGS order; chosen **leave-one-scene-out** (from the other three scenes). Picks: truck 8, train 8, playroom ∞, drjohnson 8.
-
-### Result vs. the real LapisGS stage models (12 runs; (k/l) = runs significantly better / worse, paired Wilcoxon over views)
-
-| Object PSNR (dB) | L0 (25 %) | L1 (50 %) | L2 (75 %) | L3 (100 %) |
-|---|---|---|---|---|
-| LapisGS (A, layer by layer) | 17.36 | 20.93 | 23.92 | 24.92 |
-| E, layer by layer | 17.42 | 20.90 | 23.95 | 25.02 |
-| **SALS** (E + automatic w) | **20.91** (+3.55, 12/0) | **22.91** (+1.98, 10/0) | 24.39 (+0.47, 8/0) | 25.02 |
-
-| Whole / background PSNR (dB) | L0 | L1 | L2 | L3 whole |
-|---|---|---|---|---|
-| LapisGS | 18.80 / 19.69 | 22.17 / 22.99 | 24.81 / 25.45 | 25.67 |
-| SALS | 18.91 / 18.22 | 20.91 / 20.20 | 24.48 / 24.65 | 25.68 |
-
-* Object LPIPS is better at every layer in 12 of 12 runs (L0: 0.573 → 0.415).
-* Objects reach LapisGS's L1 object quality with 10 % (truck), 15 % (drjohnson), 20 % (playroom) and 30 % (train) of the data, i.e. 1.7–5× earlier.
-* Cost, reported openly: the background arrives later (L0 −1.47 dB, L1 −2.78 dB), and the whole image is −1.26 dB at exactly 50 %. Averaged over 5–50 % the whole image is +0.73 dB above the LapisGS order (6/0). On playroom itself the chosen sem falls about 0.3 dB below the LapisGS order on the whole image.
-* Also tested: confidence-weighted w (`w4c`) and budget-dependent w(t) (`wt2`, `wt3`, τ = t^p for objects); pre-registrations in `results/preregistration/PREDICTIONS_AUTO_W.txt` and `PREDICTIONS_TIME_W.txt`, outcomes in `results/streaming/autow/`.
-* Bytes of LapisGS opacity updates are not counted (in favour of LapisGS). "Slow network" means a small data budget, not a measured network trace.
-
-Full tables: `results/streaming/tables/layer_by_layer_vs_lapisgs.md` (every run and test) and `streaming_results_full.md` (all orders and methods).
+* [`thesis/Thesis_Abduganiev_v7.pdf`](thesis/Thesis_Abduganiev_v7.pdf) — thesis with the semantic transmission order (LaTeX sources in `thesis/`).
+* [`presentation/Defense_SALS_Abduganiev_v2.pdf`](presentation/Defense_SALS_Abduganiev_v2.pdf) — 25-slide re-presentation (SMN Lab template; `presentation/build_deck.py` rebuilds it).
 
 ## Repository layout
 
@@ -141,6 +212,17 @@ python analysis/streaming/fig_sals.py
 ```
 
 Datasets: Tanks and Temples (truck, train) and Deep Blending (playroom, drjohnson) from the official 3DGS release; every eighth image is a test view.
+
+## Citation
+
+```bibtex
+@mastersthesis{abduganiev2027semantic,
+  author = {Abduganiev, Abdulvosit},
+  title  = {Semantic-Aware Layer Assignment for Progressive 3D Gaussian Splatting Streaming},
+  school = {Seoul National University of Science and Technology},
+  year   = {2027}
+}
+```
 
 ## Note on AI assistance
 As declared in the thesis, an AI assistant (Claude, Anthropic) helped with parts of the code (notably `eval_absolute.py` and the analysis scripts) and with editing. All experiments were run, and all results checked, by the author.
