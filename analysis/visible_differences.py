@@ -41,14 +41,14 @@ def main():
     for key, sign in (("E better", 1), ("A better", -1)):
         x0, y0 = window(d, th, win, sign); sl = (slice(y0, y0 + win), slice(x0, x0 + win))
         boxes[key] = (x0, y0, psnr(A[sl], G[sl], th[sl]), psnr(E[sl], G[sl], th[sl]))
-    fig = plt.figure(figsize=(14, 5)); gs = fig.add_gridspec(2, 4, width_ratios=[2.3, 1, 1, 1], wspace=0.04, hspace=0.18)
+    fig = plt.figure(figsize=(14, 5)); gs = fig.add_gridspec(2, 5, width_ratios=[2.3, 0.22, 1, 1, 1], wspace=0.04, hspace=0.18)
     ax = fig.add_subplot(gs[:, 0]); ax.imshow(np.clip(E, 0, 1)); ax.axis("off")
     ax.set_title(f"{a.name}, E (ours): object PSNR A {psnr(A, G, th):.2f} → E {psnr(E, G, th):.2f} dB", fontsize=11)
     for r, (key, c) in enumerate((("E better", GREEN), ("A better", RED))):
         x0, y0, pa, pe = boxes[key]; ax.add_patch(Rectangle((x0, y0), win, win, fill=False, ec=c, lw=2.5))
         sl = (slice(y0, y0 + win), slice(x0, x0 + win))
         for k, (lab, img) in enumerate((("Photo", G), ("A (LapisGS)", A), ("E (ours)", E))):
-            s = fig.add_subplot(gs[r, k + 1]); s.imshow(np.clip(img[sl], 0, 1), interpolation="nearest"); s.set_xticks([]); s.set_yticks([])
+            s = fig.add_subplot(gs[r, k + 2]); s.imshow(np.clip(img[sl], 0, 1), interpolation="nearest"); s.set_xticks([]); s.set_yticks([])
             for sp in s.spines.values(): sp.set_edgecolor(c); sp.set_linewidth(3)
             s.set_title(lab if k == 0 else f"{lab}: {pa if k == 1 else pe:.2f} dB", fontsize=9.5)
             if k == 0: s.set_ylabel("Green box:\nE closer to photo" if key == "E better" else "Red box:\nA closer to photo", color=c, fontsize=10, fontweight="bold")

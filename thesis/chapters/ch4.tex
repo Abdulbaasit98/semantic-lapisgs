@@ -1,0 +1,80 @@
+\chapter{Experimental Setup}
+
+\section{Datasets}
+
+Four real scenes from two standard benchmarks are used (Table 4.1): \emph{truck} and \emph{train} from Tanks and Temples (Knapitsch et al., 2017), which are outdoor scenes with one dominant object, and \emph{playroom} and \emph{drjohnson} from Deep Blending (Hedman et al., 2018), which are indoor scenes with many objects. Following common 3DGS practice, every eighth image is held out for testing and the rest are used for training.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Scenes used in the experiments}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}YYY}
+\toprule
+\textbf{Scene} & \textbf{Dataset} & \textbf{Test views} & \textbf{Test resolution (px)} \\
+\midrule
+truck & Tanks and Temples & 32 & 979 × 546 \\
+train & Tanks and Temples & 38 & 980 × 545 \\
+playroom & Deep Blending & 29 & 1264 × 832 \\
+drjohnson & Deep Blending & 33 & 1332 × 876 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implementation details}
+
+The implementation is based on the public LapisGS code. Table 3.2 lists which parts are taken from public code and which were written for this thesis; the latter are provided as supplementary code (Appendix A). The full model and every layer are trained for 30,000 iterations with the standard 3DGS loss, (1 − λ)·L1 + λ·D-SSIM with λ = 0.2. The importance score, the semantic labels and the layer partition are computed from the same full model for all variants of a scene and seed, so the variants differ only in the assignment rule. Experiments were run on single NVIDIA A100 or L4 GPUs in Google Colab (the seed-2 evaluation on a T4); a full chain of four layers took about one to three hours, depending on the scene and the GPU.
+
+To estimate the effect of training randomness, the main comparison between A and E was repeated with a second and a third random seed (seeds 1 and 2). For each new seed, the full model, the labels, the partition and all layers were retrained from scratch. One seed of A and E for all four scenes, including the full models, took about 16 GPU hours on an A100 (from 1.9 hours for train to 6.9 hours for drjohnson). The other assignment variants (B, C, D, HR, AS and CS) were run as pilots on truck with seed 0 (HR also on playroom); because they did not improve the object (Sections 5.6 to 5.8), they were not extended to more scenes or seeds, and the compute was spent on the seeds of A and E instead.
+
+\section{Evaluation protocol}
+
+\textbf{Masked metrics.} Whole-image metrics mix the object and the background, and the main question of this thesis is about objects. Therefore every test image is split by its Mask2Former segmentation into a \emph{thing} (object) mask and a \emph{stuff} (background) mask, and PSNR and LPIPS (Zhang et al., 2018) are computed inside each mask, in addition to the whole image. PSNR is computed from the mean squared error of the pixels inside the mask; LPIPS uses the spatial VGG version and is averaged inside the mask. A mask with fewer than 50 pixels is ignored for that view. SSIM (Wang et al., 2004) is reported for whole images.
+
+\textbf{Two resolution protocols.} In the \emph{layer-resolution} protocol, each layer is evaluated at its own training resolution (L0 at res/8, and so on), as in LapisGS. In the \emph{display-resolution} protocol, every layer is rendered at full resolution and compared with the full-resolution ground truth. The display-resolution protocol matches what a streaming viewer shows: the screen does not shrink when only L0 has arrived. Absolute values at display resolution are therefore much lower for L0 than for L3, because L0 is learned from 1/8-size images but shown at full size.
+
+\textbf{Re-evaluation.} All display-resolution results in Chapter 5 come from a re-evaluation of the saved checkpoints of all 96 layer models (4 scenes × 3 seeds × variants A and E × 4 layers) with the same script and settings (seeds 0 and 1 together, seed 2 after its training) (eval\_\allowbreak{}absolute.py, supplementary code file), which reports the absolute value of every metric for every test view as well as the paired differences.
+
+\section{Statistical analysis and pre-registration}
+
+All comparisons are paired: for every test view, the difference between a variant and the baseline A (for example, ΔPSNR = $\mathrm{PSNR}_E - \mathrm{PSNR}_A$ inside the object mask) is computed. For each scene and layer, the mean absolute values of both methods, the median difference, the number of views in which the variant is better, and the p-value of a two-sided Wilcoxon signed-rank test (Wilcoxon, 1945) are reported. As a robustness check, the Holm correction (Holm, 1979) is applied across the four scenes where noted.
+
+Before a new experiment was run, its prediction and success criterion were written to a file and were not changed afterwards. The criteria were:
+
+\begin{itemize}
+
+\item \textbf{E on truck (layer resolution):} object PSNR of E is higher than A from L1 onward.
+
+\item \textbf{CS versus AS on truck (all layers at res/1):} object PSNR of CS is higher than that of AS at L0 and L1, with p < 0.05 and at least 24 of 32 views better.
+
+\item \textbf{HR (layer resolution):} object PSNR at L0 or L1 higher than A by more than 0.05 dB, in at least 3 of 4 scenes, and no loss larger than 0.05 dB at L2 or L3.
+
+\item \textbf{E at display resolution, L0, for each seed:} median object ΔPSNR > 0 with p < 0.05 in at least 3 of 4 scenes. Object LPIPS and whole-image quality are secondary measures. For seed 2, the analysis plan (the same metrics, tests and criteria, and the rule that all twelve scene-seed results are reported whatever their sign) was written to a file before its training started.
+
+\end{itemize}
+
+\section{Run-to-run noise}
+
+To know which differences are meaningful, variant A was trained twice with identical settings. The whole-image differences between the two runs were at most ±0.03 dB in PSNR, 0.0004 in SSIM and 0.0007 in LPIPS (Table 4.2). Whole-image differences below these values are treated as noise.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Run-to-run noise of the baseline (A trained twice, whole image)}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Metric} & \textbf{Maximum difference between two identical runs} \\
+\midrule
+PSNR & ±0.03 dB \\
+SSIM & ±0.0004 \\
+LPIPS & ±0.0007 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Streaming evaluation of the transmission orders}
+
+The transmission orders of Section 3.7 were evaluated without any retraining, on the final model (the L3 checkpoint, L0 to L3 together) of A and E for every scene and seed (stream\_\allowbreak{}eval.py). For each order, the Gaussians are taken in the order's sequence, and at every data budget \emph{b} = 5\%, 10\%, …, 100\% the first $\lfloor b \cdot M \rfloor$ Gaussians are rendered while the others are hidden (opacity logit set to −50). Every Gaussian has the same number of bytes, so the share of Gaussians equals the share of transmitted data. Bytes for the opacity updates that LapisGS sends for earlier layers are not counted, which favours LapisGS. Rendering is at display resolution with the object, background and whole-image masks and metrics of Section 4.3, for every test view. In this thesis a slow network means a small data budget; no measured network trace or delivery time was used.
+
+The orders evaluated were seq (layer order of LapisGS), imp, sem, the constant priorities \emph{w} = 2, 4 and 8, the confidence-aware order w4c (for A and E, 12 runs each) and the budget-dependent orders wt2 and wt3 (E only). Two references are used. The \emph{LapisGS stage models} are the models of A after L0, L0+L1, L0 to L2 and L0 to L3 (Table 5.1); they are what the LapisGS viewer shows after 25\%, 50\%, 75\% and 100\% of the data, and SALS is compared with them at these four budgets (Tables 5.11 to 5.13). The layer order seq on the same final model is used to compare the orders with each other (Table 5.14) and in the selection rule of Eq. (3.7). The automatic choice of \emph{w} uses the mean PSNR over the budgets 5\% to 50\%; the summary measures over all budgets (area under the quality-versus-data curve) are reported for the refinements of \emph{w}.
+
+Statistics follow Section 4.4: for every scene and seed, a paired two-sided Wilcoxon test over the test views, with p < 0.05, and the result is given as the number of the 12 combinations in which a method is significantly better or worse; for the main gain a 95\% t confidence interval over the 12 run means is also given. Before the weighted orders were run, their predictions were written to a file; the pre-registered rule for choosing \emph{w} from the late-layer object share was written before the results of playroom and drjohnson existed (truck and train had been seen), and the predictions for the budget-dependent orders were written before any of them was run. All results are reported whatever their sign.

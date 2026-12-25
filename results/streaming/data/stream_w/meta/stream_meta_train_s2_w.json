@@ -1,0 +1,57 @@
+{
+  "scene": "train",
+  "seed": 2,
+  "base": 0.1,
+  "A": {
+    "n_l3": 1062776,
+    "n_sizes": 1062776,
+    "sizes": [
+      265694,
+      265694,
+      265694,
+      265694
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/tandt/train/s2/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.20435162254322642,
+      0.1908624206794282,
+      0.2048559621218394,
+      0.13602866455396057
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.373328832552673
+  },
+  "E": {
+    "n_l3": 1062776,
+    "n_sizes": 1062776,
+    "sizes": [
+      265694,
+      265694,
+      265694,
+      265694
+    ],
+    "label_file": "/content/drive/MyDrive/thesis_runs/multi/models/tandt/train/s2/semantic/label.npy",
+    "l0_prefix_max_dist": 0.0,
+    "sizes_from": "score_config.json",
+    "importance_from": "I_raw.npy",
+    "importance_monotone": [
+      1.0,
+      1.0
+    ],
+    "thing_share_per_layer": [
+      0.11438346368378662,
+      0.21368943220396397,
+      0.23089343379978472,
+      0.17713234021091934
+    ],
+    "confidence_found": true,
+    "mean_conf_objects": 0.373328832552673
+  }
+}

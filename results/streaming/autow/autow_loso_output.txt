@@ -1,0 +1,26 @@
+=== A, floor whole>=LapisGS+0.0: picks {'truck': 'sem', 'train': 'sem', 'playroom': 'sem', 'drjohnson': 'sem'}
+   5-50 abs: obj 20.34 objLPIPS 0.441 whole 20.02 bg 19.99
+   vs A-seq psnr_thing +3.55 (12.0/0.0) | lpips_thing -0.12 (12.0/0.0) | psnr_whole +1.88 (12.0/0.0) | psnr_stuff +0.94 (12.0/0.0)
+   vs A-sem psnr_thing +0.00 (0.0/0.0) | lpips_thing +0.00 (0.0/0.0) | psnr_whole +0.00 (0.0/0.0) | psnr_stuff +0.00 (0.0/0.0)
+   vs E-sem psnr_thing -0.34 (0.0/6.0) | lpips_thing +0.02 (0.0/9.0) | psnr_whole +1.31 (12.0/0.0) | psnr_stuff +1.94 (12.0/0.0)
+=== A, floor whole>=LapisGS+0.5: picks {'truck': 'sem', 'train': 'sem', 'playroom': 'sem', 'drjohnson': 'sem'}
+   5-50 abs: obj 20.34 objLPIPS 0.441 whole 20.02 bg 19.99
+   vs A-seq psnr_thing +3.55 (12.0/0.0) | lpips_thing -0.12 (12.0/0.0) | psnr_whole +1.88 (12.0/0.0) | psnr_stuff +0.94 (12.0/0.0)
+   vs A-sem psnr_thing +0.00 (0.0/0.0) | lpips_thing +0.00 (0.0/0.0) | psnr_whole +0.00 (0.0/0.0) | psnr_stuff +0.00 (0.0/0.0)
+   vs E-sem psnr_thing -0.34 (0.0/6.0) | lpips_thing +0.02 (0.0/9.0) | psnr_whole +1.31 (12.0/0.0) | psnr_stuff +1.94 (12.0/0.0)
+=== A, floor whole>=LapisGS+1.0: picks {'truck': 'w2', 'train': 'sem', 'playroom': 'w2', 'drjohnson': 'w2'}
+   5-50 abs: obj 19.54 objLPIPS 0.468 whole 20.03 bg 20.43
+   vs A-seq psnr_thing +2.75 (12.0/0.0) | lpips_thing -0.09 (12.0/0.0) | psnr_whole +1.89 (12.0/0.0) | psnr_stuff +1.39 (12.0/0.0)
+   vs A-sem psnr_thing -0.80 (0.0/9.0) | lpips_thing +0.03 (0.0/9.0) | psnr_whole +0.01 (3.0/3.0) | psnr_stuff +0.44 (9.0/0.0)
+   vs E-sem psnr_thing -1.14 (0.0/7.0) | lpips_thing +0.05 (0.0/9.0) | psnr_whole +1.33 (11.0/0.0) | psnr_stuff +2.38 (12.0/0.0)
+=== E, floor whole>=LapisGS+0.0: picks {'truck': 'w8', 'train': 'w8', 'playroom': 'sem', 'drjohnson': 'w8'}
+   5-50 abs: obj 20.67 objLPIPS 0.420 whole 18.87 bg 18.27
+   vs A-seq psnr_thing +3.89 (12.0/0.0) | lpips_thing -0.14 (12.0/0.0) | psnr_whole +0.73 (6.0/0.0) | psnr_stuff -0.78 (3.0/9.0)
+   vs A-sem psnr_thing +0.34 (6.0/0.0) | lpips_thing -0.02 (9.0/0.0) | psnr_whole -1.15 (0.0/12.0) | psnr_stuff -1.72 (0.0/12.0)
+   vs E-sem psnr_thing -0.00 (2.0/3.0) | lpips_thing +0.00 (0.0/9.0) | psnr_whole +0.17 (9.0/0.0) | psnr_stuff +0.21 (9.0/0.0)
+=== E, floor whole>=LapisGS+0.5: picks {'truck': 'imp', 'train': 'w2', 'playroom': 'imp', 'drjohnson': 'imp'}
+   5-50 abs: obj 20.09 objLPIPS 0.450 whole 19.42 bg 19.18
+   vs A-seq psnr_thing +3.30 (12.0/0.0) | lpips_thing -0.11 (12.0/0.0) | psnr_whole +1.28 (12.0/0.0) | psnr_stuff +0.14 (3.0/3.0)
+   vs A-sem psnr_thing -0.25 (2.0/5.0) | lpips_thing +0.01 (3.0/9.0) | psnr_whole -0.60 (0.0/12.0) | psnr_stuff -0.81 (0.0/12.0)
+   vs E-sem psnr_thing -0.59 (0.0/9.0) | lpips_thing +0.03 (0.0/12.0) | psnr_whole +0.71 (12.0/0.0) | psnr_stuff +1.13 (12.0/0.0)
+=== E, floor whole>=LapisGS+1.0: no w satisfies the floor for ['truck', 'train', 'playroom', 'drjohnson']
