@@ -11,7 +11,7 @@ from PIL import Image
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "assets", "template_SMNLab_v16.pptx")
-OUT = os.path.join(HERE, "Defense_SALS_Abduganiev_v2.pptx")
+OUT = os.path.join(HERE, "Defense_SALS_Abduganiev_v3.pptx")
 EQ = os.path.join(HERE, "eq") + "/"
 prs = Presentation(SRC)
 layout = prs.slides[1].slide_layout          # Title and Content, SMN Lab master
@@ -102,7 +102,7 @@ def new(title, notes):
         if ph.placeholder_format.idx != 0: ph._element.getparent().remove(ph._element)
     s.notes_slide.notes_text_frame.text = notes; NEW.append(s); return s
 
-def fslide(title, eq, words, symbols, example, code, notes, eqh=None, sym_size=12.5, ex_size=13):
+def fslide(title, eq, words, symbols, example, code, notes, eqh=None, sym_size=12.5, ex_size=13, fig=None, fig_w=5.65):
     s = new(title, notes)
     iw, ih = Image.open(EQ + eq).size
     h = eqh or (0.62 if ih / iw < 0.08 else (0.9 if ih / iw < 0.13 else 1.25)); w = iw / ih * h
@@ -116,7 +116,12 @@ def fslide(title, eq, words, symbols, example, code, notes, eqh=None, sym_size=1
         p = t.add_paragraph(); p.space_after = Pt(1); runs_into(p, [("• " + a, {"b": True}), (" — " + b, {})], sym_size)
     lines = [[("Example", {"b": True, "c": NAVY, "s": 14})]] + [norm(l) for l in example]
     lines.append([("Code: ", {"b": True, "c": NAVY, "s": 11}), (code, {"mono": True, "s": 10, "c": GRAY})])
-    box(s, 7.2, top, 5.65, 6.75 - top, lines, size=ex_size, after=3)
+    if fig:
+        iw2, ih2 = Image.open(fig).size; fh = fig_w * ih2 / iw2
+        box(s, 7.2, top, 5.65, 6.75 - top - fh - 0.08, lines, size=ex_size, after=2)
+        s.shapes.add_picture(fig, Inches(7.2 + (5.65 - fig_w) / 2), Inches(6.75 - fh), Inches(fig_w), Inches(fh))
+    else:
+        box(s, 7.2, top, 5.65, 6.75 - top, lines, size=ex_size, after=3)
     return s
 
 def page_numbers():
@@ -284,15 +289,13 @@ fslide("Formula 2 — Which class is each Gaussian? Each photo votes (Eq. 3.2)",
   ("1[·]", "1 if the condition is true, else 0"), ("a_iv", "how visible Gaussian i is in photo v (α·T summed in that photo)"),
   ("votes_i(c)", "total vote for class c"), ("c_i, q_i", "winning class; confidence = its share of all votes (0–1)"),
   ("o_i", "object flag: 1 if c_i is one of 100 thing classes (car, person …), 0 for 50 stuff classes (wall, road, sky …)")],
- ["5 photos see the Gaussian:", "  car: a = 0.9, 0.8, 0.7, 0.6 → 3.0", "  road: a = 0.2 (partly hidden) → 0.2",
-  [("c_i = car,  q_i = 3.0 / 3.2 = 0.94", {"b": True})], [("car is a thing → o_i = 1 (object)", {"b": True})],
-  "The wrong vote from the hidden photo barely counts",
-  [("Written by me (label_gaussians.py); illustrative numbers", {"c": GRAY, "s": 11.5})]],
+ [[("car 3.0 vs road 0.2 → car, q = 0.94 → object", {"b": True})],
+  [("hidden photo's wrong vote barely counts (illustrative)", {"c": GRAY, "s": 11.5})]],
  "votes.index_add_(...); label = votes.argmax(1)",
  "Formula 2 gives every Gaussian a meaning. In simple words: every training photo that sees the Gaussian looks at the pixel under the Gaussian's centre and votes for the class Mask2Former put there. "
  "A photo where the Gaussian is clearly visible gives a big vote, a photo where it is hidden gives a small vote. The class with the most votes wins, and its share of all votes is the confidence q. "
  "In the example, four photos say car with votes 0.9, 0.8, 0.7 and 0.6, together 3.0, and one photo where the Gaussian is hidden says road with 0.2. So the label is car with confidence 0.94. Car is a thing class, so the object flag o is one.",
- sym_size=12, eqh=1.55)
+ sym_size=12, eqh=1.55, fig=os.path.join(HERE, "explain", "fig_ex_vote.png"))
 
 # =========================================================== 9 F3
 fslide("Formula 3 — Semantic score and four equal layers (model E, Eq. 3.3)", "f3.png",
@@ -302,14 +305,12 @@ fslide("Formula 3 — Semantic score and four equal layers (model E, Eq. 3.3)", 
   ("L_k", "k-th quarter of the sorted list = layer k (M/4 each)"),
   ("why ω < 1", "L0 is learned from 8× smaller images and frozen → object detail there stays blurry; ω < 1 moves it to sharper layers"),
   ("only the ratio matters", "ω = 0.5 → an object needs 2× the importance of background to rank equally")],
- ["Toy scores, A → E:", "  truck body  I = 20 → s = 10 (stays in L0)", "  wheel detail I = 9 → s = 4.5", "  road  I = 8 → s = 8 (background, ×1)",
-  [("→ the wheel now ranks after the road and moves to L1 (1/4 size, sharper)", {"b": True})],
-  "M = 2,000,000 → every layer 500,000 for A and E → same bytes per layer",
-  [("Modified by me (score_sort_partition_mod.py); illustrative numbers", {"c": GRAY, "s": 11.5})]],
+ ["wheel detail I = 9 → s = 4.5 < road 8 → moves to L1",
+  [("Real: objects in L0 36.5% (A) → 26.4% (E)", {"b": True, "c": ORANGE})]],
  "v = v * w; order = g.sort_gaussians(v)",
  "Formula 3 is model E. The new score s is importance times the class weight omega: 0.5 for objects, 1 for background. Then we sort and cut into four equal quarters, so A and E send exactly the same number of Gaussians in every layer. "
  "Why smaller than one? L0 is learned from images eight times smaller and then frozen, so fine object detail put there stays blurry. Omega 0.5 moves it to later layers learned at higher resolution. Only the ratio matters. "
- "In the toy example, the wheel detail drops from 9 to 4.5, falls behind the road, and moves from L0 to L1.", eqh=1.4)
+ "In the toy example, the wheel detail drops from 9 to 4.5, falls behind the road, and moves from L0 to L1. The chart shows the real effect over all 12 runs: the share of object Gaussians in L0 falls from 36.5 to 26.4 percent, and they move to L1 and L2, which are trained at higher resolution.", eqh=1.4, fig=os.path.join(HERE, "explain", "fig_ex_layers_share.png"), fig_w=4.6)
 
 # =========================================================== 10 layer methods
 s = new("Semantics in layer construction alone: all methods A–E",
@@ -421,27 +422,13 @@ tb(s, 7.35, top + 0.45 + 0.36 * 5 + 0.1, 5.4, 1.2, [
  [("With w = 8: b, a, d, c → both objects earlier", {"b": True, "s": 12.5, "c": ORANGE})]], size=12.5)
 
 # =========================================================== 15 w in numbers
-s = new("w in numbers: 8 Gaussians, 4 values of w",
- "Here is a small worked example. After the base, eight Gaussians are in the queue, A to H, with t from 0 to 0.875. Three of them are objects: B, G and H. "
- "With w equal to 1, the order does not change, and in the first half of the data, four Gaussians, only one object, B, arrives. With w equal to 2, G and H move forward a little but are still in the second half. "
- "With w equal to 4, all three objects arrive in the first half. With w infinite, all objects go first, even before the background Gaussian A. w never changes what is sent in the end, only when.")
-rows = [["w", "τ of objects B / G / H", "Send order", "Objects in first half (4 of 8)"],
- ["1 (imp)", "0.125 / 0.75 / 0.875", "A B C D | E F G H", "1 of 3"],
- ["2", "0.0625 / 0.375 / 0.4375", "A B C D | G H E F", "1 of 3"],
- ["4", "0.031 / 0.19 / 0.22", "A B G H | C D E F", "3 of 3"],
- ["∞ (sem)", "→ 0", "B G H A | C D E F", "3 of 3 (A later)"]]
-def cf15(i, j, v, r):
-    if j == 3 and v.startswith("3"): r.font.bold = True; r.font.color.rgb = ORANGE
-table(s, 0.45, 2.45, [1.6, 3.6, 3.6, 3.5], rows, rh=0.5, size=14, color_fn=cf15)
-tb(s, 0.5, 1.32, 12.3, 0.4, [[("Queue after the base (imp order), t = 0, 0.125, …, 0.875:", {"b": True, "s": 14, "c": NAVY})]])
-for i, L in enumerate("ABCDEFGH"):
-    ob = L in "BGH"
-    rect(s, 0.5 + i * 0.75, 1.8, 0.68, 0.5, ORANGE if ob else LGRAY, L, size=15, color=WHITE if ob else NAVY)
-tb(s, 6.65, 1.88, 6.2, 0.4, [[("orange = object (B, G, H), grey = background", {"s": 13, "c": GRAY})]])
-box(s, 0.5, 5.15, 6.1, 1.45, [[("What w does", {"b": True, "c": NAVY})], "Larger w → objects earlier, background a little later.",
- "w never changes WHAT is sent, only WHEN."], size=13.5)
-box(s, 6.75, 5.15, 6.1, 1.45, [[("Note", {"b": True, "c": NAVY})], "At w = 2, D and G have the same τ = 0.375; the one earlier in the queue (D) goes first.",
- [("Illustrative queue; rule exactly as in stream_eval.py", {"c": GRAY, "s": 11.5})]], size=13)
+s = new("w in pictures: a toy queue and the real truck",
+ "Left, a toy example: after the base, eight Gaussians A to H wait in the queue, and three of them, B, G and H, are objects. With w equal to 1 only one object is in the first half of the data. With w equal to 8, all three are. With sem, the objects go first of all. w never changes what is sent in the end, only when. "
+ "Right, the real truck scene, model E: with the LapisGS layer order, only 37 percent of the object Gaussians have arrived after a quarter of the data. With w equal to 8, which is the value chosen for truck, 65 percent have arrived. With sem, almost all of them arrive within the first 30 percent.")
+pic(s, os.path.join(HERE, "explain", "fig_ex_sendtime.png"), 0.35, 1.35, w=6.35)
+pic(s, os.path.join(HERE, "explain", "fig_ex_delivered.png"), 6.85, 1.35, w=6.05)
+box(s, 0.5, 4.85, 12.35, 1.2, [[("What w does: ", {"b": True, "c": NAVY}), ("larger w → objects earlier, background a little later. w never changes WHAT is sent, only WHEN.", {})],
+ [("Truck at 25% of the data: ", {"b": True}), ("37% of the object Gaussians with the LapisGS order → ", {}), ("65% with w = 8", {"b": True, "c": ORANGE}), (".  Left: illustrative queue. Right: real layer sizes and object shares, objects assumed evenly spread inside a layer.", {"c": GRAY, "s": 12})]], size=14)
 
 # =========================================================== 18 F9
 s = new("Formula 6 — Choosing w automatically for each scene",
@@ -457,15 +444,8 @@ tb(s, 0.5, 2.7, 6.4, 3.5, [
  [("• argmax … s.t.", {"b": True, "s": 12.5}), (" — best Q_obj among the w that satisfy the condition", {"s": 12.5})],
  [("• leave-one-scene-out", {"b": True, "s": 12.5}), (" — w for a scene is chosen from the other 3 scenes only, so the test scene is never seen", {"s": 12.5})],
  [("Picks: truck 8 · train 8 · playroom ∞ · drjohnson 8", {"b": True, "c": ORANGE})]], size=13.5, after=4)
-tb(s, 7.2, 2.7, 5.6, 0.35, [[("Real example: w for truck (from train, playroom, drjohnson)", {"b": True, "c": NAVY, "s": 13})]])
-rows = [["w", "Q_obj (mean of 3)", "whole ≥ LapisGS in all 3?"],
- ["1", "20.19", "yes"], ["2", "20.35", "yes"], ["4", "20.53", "yes"], ["8", "20.62", "yes → chosen"],
- ["∞ (sem)", "20.60", "no: playroom 20.36 < 20.67"]]
-def cf18(i, j, v, r):
-    if i == 4: r.font.bold = True; r.font.color.rgb = ORANGE
-    if v.startswith("no"): r.font.color.rgb = RED
-table(s, 7.2, 3.1, [1.2, 1.8, 2.65], rows, rh=0.4, size=12.5, color_fn=cf18)
-tb(s, 7.2, 5.55, 5.6, 0.5, [[("Model E; values pooled over all views and seeds of each training scene.", {"c": GRAY, "s": 11})]])
+pic(s, os.path.join(HERE, "explain", "fig_ex_autow_truck.png"), 7.05, 2.75, w=5.85)
+tb(s, 7.1, 6.1, 5.7, 0.4, [[("Real values: model E, mean 5–50%, pooled over views and seeds of the 3 training scenes.", {"c": GRAY, "s": 11})]])
 s18 = s
 
 # =========================================================== 19 one Gaussian through SALS
@@ -612,13 +592,13 @@ rows = [["Order (25% of data)", "Object", "Whole", "Background"],
 rows = rows[:-1]
 table(s, 0.45, 1.3, [2.5, 1.2, 1.2, 1.45], rows, rh=0.37, size=13)
 tb(s, 6.95, 1.3, 5.9, 1.0, [[("PSNR (dB), mean of 12 runs, final model E, unsent Gaussians hidden. That is why seq is 15.49 here and not 17.36 (real LapisGS L0 model, slides 18–21).", {"c": GRAY, "s": 11})]])
-pic(s, os.path.join(HERE, "..", "figures", "fig_sals_tradeoff.png"), 0.45, 4.35, w=8.0)
-box(s, 8.65, 2.35, 4.2, 4.2, [
- [("Trade-off per scene (5–50%)", {"b": True, "c": NAVY})],
- "Up the curve = sharper objects; left = whole image worse. Dashed = LapisGS order. Star = w chosen from the OTHER 3 scenes.",
+pic(s, os.path.join(HERE, "explain", "fig_ex_knob_truck.png"), 0.45, 4.35, h=2.4)
+box(s, 7.75, 4.35, 5.1, 2.2, [
+ [("Real truck (chart on the left)", {"b": True, "c": NAVY})],
+ "Left: the truck gets sharper as w grows (w = 8 and sem reach 22 dB at 30%).",
+ "Right: the whole image stays far above the layer order for every w.",
  [("• Larger w → sharper objects, less background: w is a real control knob", {"b": True})],
- "• Playroom: sem is chosen from the other scenes; on playroom itself it falls 0.3 dB left of the line (pooled) → honest limitation",
- ], size=12)
+ ], size=12.5)
 
 # =========================================================== 29 contributions
 s = new("Contributions (novelty)",
