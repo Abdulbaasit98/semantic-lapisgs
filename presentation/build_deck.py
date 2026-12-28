@@ -11,7 +11,7 @@ from PIL import Image
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "assets", "template_SMNLab_v16.pptx")
-OUT = os.path.join(HERE, "Defense_SALS_Abduganiev_v3.pptx")
+OUT = os.path.join(HERE, "Defense_SALS_Abduganiev_v4.pptx")
 EQ = os.path.join(HERE, "eq") + "/"
 prs = Presentation(SRC)
 layout = prs.slides[1].slide_layout          # Title and Content, SMN Lab master
@@ -115,13 +115,13 @@ def fslide(title, eq, words, symbols, example, code, notes, eqh=None, sym_size=1
     for a, b in symbols:
         p = t.add_paragraph(); p.space_after = Pt(1); runs_into(p, [("• " + a, {"b": True}), (" — " + b, {})], sym_size)
     lines = [[("Example", {"b": True, "c": NAVY, "s": 14})]] + [norm(l) for l in example]
-    lines.append([("Code: ", {"b": True, "c": NAVY, "s": 11}), (code, {"mono": True, "s": 10, "c": GRAY})])
+    if code: lines.append([("Code: ", {"b": True, "c": NAVY, "s": 11}), (code, {"mono": True, "s": 10, "c": GRAY})])
     if fig:
         iw2, ih2 = Image.open(fig).size; fh = fig_w * ih2 / iw2
-        box(s, 7.2, top, 5.65, 6.75 - top - fh - 0.08, lines, size=ex_size, after=2)
-        s.shapes.add_picture(fig, Inches(7.2 + (5.65 - fig_w) / 2), Inches(6.75 - fh), Inches(fig_w), Inches(fh))
+        box(s, 7.2, top, 5.65, 6.5 - top - fh - 0.08, lines, size=ex_size, after=2)
+        s.shapes.add_picture(fig, Inches(7.2 + (5.65 - fig_w) / 2), Inches(6.5 - fh), Inches(fig_w), Inches(fh))
     else:
-        box(s, 7.2, top, 5.65, 6.75 - top, lines, size=ex_size, after=3)
+        box(s, 7.2, top, 5.65, min(6.5 - top, max(3.2, 0.55 + 0.29 * len(lines))), lines, size=ex_size, after=3)
     return s
 
 def page_numbers():
@@ -169,17 +169,17 @@ t1.notes_slide.notes_text_frame.text = ("Good afternoon. My name is Abduganiev A
 # =========================================================== 2 feedback 1/2
 s = new("Professor's feedback and what I changed (1/2): after the defense",
  "These are the requests from the defense and from the email of 8 December. Under each answer I wrote the slides where you can check it. "
- "First, the formulas: all ten formulas now have every symbol explained and a worked example, and in transmission w is no longer a fixed number but is chosen automatically. "
+ "First, the formulas: all seven formulas now have every symbol explained and a worked example, and in transmission w is no longer a fixed number but is chosen automatically. "
  "Second, three seeds: every result is over twelve runs. Third, the other methods: layer methods A to E and all transmission orders, with absolute values. "
- "Fourth, focus: the main part is SALS. Fifth, absolute values and honest losses: every table is absolute, and the background loss has its own slide.")
+ "Fourth, focus: the main part is SALS. Fifth, absolute values and honest losses: the result tables are absolute, and the background loss has its own slide.")
 G = lambda txt: [(txt, {"b": True, "c": ORANGE, "s": 12.5})]
 rows = [["Request", "What I did"],
  [["1. Explain the formulas, especially w: why 0.5 / 1, is it optimal, other values?"],
-  ["All 7 formulas: every symbol + a worked example. ω = 0.5 in layer construction explained. In transmission, w is no longer fixed: 5 values tested, the best chosen automatically.", G("→ Slides 7–17")]],
+  ["All 7 formulas: every symbol + a worked example. ω = 0.5 in layer construction explained. In transmission, w is no longer fixed: 5 values tested, one chosen automatically per scene.", G("→ Slides 7–17")]],
  [["2. Too few seeds: at least 3"], ["4 scenes × 3 seeds = 12 runs, for the layer models and for every transmission order.", G("→ Slides 18–23")]],
  [["3. Show B, C, D and the other methods"], ["Layer construction A, B, C, D, E and transmission seq, imp, sem, w2, w4, w8, w(t), with absolute values.", G("→ Slides 10, 23")]],
  [["4. Shorter talk, focus on what changed"], ["Main part = SALS (new). The old layer study is one slide; 25 slides in total.", G("→ Slides 6, 10")]],
- [["5. (8 Dec email) Absolute values, objective reporting of losses"], ["Every table gives absolute PSNR / LPIPS, layer by layer. The background loss has its own slide.", G("→ Slides 19, 20, 25")]]]
+ [["5. (8 Dec email) Absolute values, objective reporting of losses"], ["Result tables give absolute PSNR / LPIPS, layer by layer. The background loss has its own slide.", G("→ Slides 19, 20, 25")]]]
 table(s, 0.45, 1.35, [4.3, 8.0], rows, rh=0.86, size=13.5)
 
 # =========================================================== 3 feedback 2/2
@@ -192,27 +192,27 @@ rows = [["Request", "What I did"],
  [["7. New order: first a little from all layers L0–L3, then important objects, then the rest; a new way, not the LapisGS method"],
   ["Base (top 10% of every layer) → objects by priority → the rest. LapisGS sends whole layers one after another.", G("→ Slides 11–14")]],
  [["8. Use the weight for something else and choose it for each situation"],
-  ["w now sets WHEN an object is sent (priority), chosen for each scene with the rule \"whole image not worse than LapisGS\".", G("→ Slides 13–15")]],
- [["9. The vote explanation was confusing"], ["Rewritten as \"each photo votes\", with a 5-photo example and one Gaussian followed through all formulas.", G("→ Slides 8, 16")]]]
+  ["w now sets WHEN an object is sent (priority), chosen for each scene with a rule that limits the whole-image loss.", G("→ Slides 13–15")]],
+ [["9. The vote explanation was confusing"], ["Rewritten as \"each photo votes\", with a 5-photo example and two truck Gaussians followed through the formulas.", G("→ Slides 8, 16")]]]
 table(s, 0.45, 1.35, [4.8, 7.5], rows, rh=1.0, size=13.5)
 
 # =========================================================== 4 problem
 s = new("The problem: important objects are blurry in the first layers",
  "On a slow network the viewer looks at the first layers for a long time. LapisGS sends the layers one after another, ordered only by visual importance; it does not know what is in the scene. "
- "With a quarter of the data, which is layer L0, objects reach only 17.36 dB PSNR and LPIPS 0.573 on average. Here you see the truck with the LapisGS order: at 10 and 25 percent the truck is a blur. "
- "My goal is that important objects arrive earlier, sharper and faster, especially in L0 and L1, without making the whole image worse.")
+ "With a quarter of the data, which is layer L0, objects reach only 17.36 dB PSNR and LPIPS 0.573 on average. Here you see the truck sent layer by layer: at 10 and 25 percent the truck is a blur. These pictures show the final model with the unsent layers hidden; the real L0 model of LapisGS is about 0.8 dB better on truck, but still blurry. "
+ "My goal is that important objects arrive earlier, sharper and faster, especially in L0 and L1, while watching what happens to the whole image.")
 w, h = pic(s, os.path.join(HERE, "assets", "prob_truck_seq.png"), 0.45, 1.35, w=12.4)
-tb(s, 0.5, 1.35 + h + 0.05, 12.3, 0.3, [[("LapisGS order, truck (model A, one test view). Red box = object region.", {"c": GRAY, "s": 11.5})]])
-box(s, 0.5, 3.75, 6.0, 2.85, [
+tb(s, 0.5, 1.35 + h + 0.05, 12.3, 0.3, [[("Truck, model A sent layer by layer, one test view (final model, unsent Gaussians hidden; the real L0 model is on average 0.8 dB better on truck). Red box = part of the object.", {"c": GRAY, "s": 11.5})]])
+box(s, 0.5, 3.75, 6.0, 2.1, [
  [("Why it matters", {"b": True, "c": NAVY, "s": 15})],
  "• On a slow network the viewer looks at the first layers for a long time",
  "• LapisGS orders Gaussians only by visual importance; it does not know WHAT is in the scene",
  [("• With 25% of the data (L0): object ", {}), ("17.36 dB, LPIPS 0.573", {"b": True}), (" (mean of 12 runs)", {"c": GRAY})]], size=14)
-box(s, 6.75, 3.75, 6.1, 2.85, [
+box(s, 6.75, 3.75, 6.1, 2.1, [
  [("Goal", {"b": True, "c": ORANGE, "s": 15})],
  [("Important objects ", {}), ("earlier, sharper and faster", {"b": True})],
  "• especially in L0 and L1 (first 50% of the data)",
- [("• without making the ", {}), ("whole image", {"b": True}), (" worse than LapisGS", {})]], size=14, fill=RGBColor(0xFB, 0xEE, 0xE6), line=RGBColor(0xF0, 0xC0, 0xA0))
+ [("• while limiting the loss in the ", {}), ("whole image", {"b": True})]], size=14, fill=RGBColor(0xFB, 0xEE, 0xE6), line=RGBColor(0xF0, 0xC0, 0xA0))
 
 # =========================================================== 5 LapisGS background
 s = new("Background: how LapisGS builds and sends layers",
@@ -254,14 +254,14 @@ for k, (a, b, c, col) in enumerate(stg):
     tb(s, x, 4.25, 3.0, 0.3, [[(c, {"c": GRAY, "s": 11.5, "b": True})]], align=PP_ALIGN.CENTER)
 tb(s, 2.4, 1.32, 6.5, 0.35, [[("offline (once per scene)", {"c": GRAY, "s": 12, "i": True})]])
 tb(s, 9.3, 1.32, 3.5, 0.35, [[("online (while streaming)", {"c": ORANGE, "s": 12, "i": True})]])
-box(s, 0.5, 4.75, 6.1, 1.85, [
+box(s, 0.5, 4.75, 6.1, 1.2, [
  [("Old thesis", {"b": True, "c": NAVY, "s": 14})],
  "Stages 1–2 only: semantics decides the layer of each Gaussian.",
  [("Result: same as LapisGS in L0 and L1 (slide 10)", {"c": GRAY})]], size=13.5)
-box(s, 6.75, 4.75, 6.1, 1.85, [
+box(s, 6.75, 4.75, 6.1, 1.2, [
  [("New: SALS", {"b": True, "c": ORANGE, "s": 14})],
  "+ Stage 3 (new order) + automatic w.",
- "No retraining; files stay LapisGS-compatible."], size=13.5, fill=RGBColor(0xFB, 0xEE, 0xE6), line=RGBColor(0xF0, 0xC0, 0xA0))
+ "No retraining; the layer files are unchanged."], size=13.5, fill=RGBColor(0xFB, 0xEE, 0xE6), line=RGBColor(0xF0, 0xC0, 0xA0))
 
 # =========================================================== 7 F1
 fslide("Formula 1 — Importance score I (Eq. 3.1)", "f1.png",
@@ -307,10 +307,10 @@ fslide("Formula 3 — Semantic score and four equal layers (model E, Eq. 3.3)", 
   ("only the ratio matters", "ω = 0.5 → an object needs 2× the importance of background to rank equally")],
  ["wheel detail I = 9 → s = 4.5 < road 8 → moves to L1",
   [("Real: objects in L0 36.5% (A) → 26.4% (E)", {"b": True, "c": ORANGE})]],
- "v = v * w; order = g.sort_gaussians(v)",
+ None,
  "Formula 3 is model E. The new score s is importance times the class weight omega: 0.5 for objects, 1 for background. Then we sort and cut into four equal quarters, so A and E send exactly the same number of Gaussians in every layer. "
  "Why smaller than one? L0 is learned from images eight times smaller and then frozen, so fine object detail put there stays blurry. Omega 0.5 moves it to later layers learned at higher resolution. Only the ratio matters. "
- "In the toy example, the wheel detail drops from 9 to 4.5, falls behind the road, and moves from L0 to L1. The chart shows the real effect over all 12 runs: the share of object Gaussians in L0 falls from 36.5 to 26.4 percent, and they move to L1 and L2, which are trained at higher resolution.", eqh=1.4, fig=os.path.join(HERE, "explain", "fig_ex_layers_share.png"), fig_w=4.6)
+ "In the toy example, the wheel detail drops from 9 to 4.5, falls behind the road, and moves from L0 to L1. The chart shows the real effect over all 12 runs: the share of object Gaussians in L0 falls from 36.5 to 26.4 percent, and they move to L1 and L2, which are trained at higher resolution.", eqh=1.4, fig=os.path.join(HERE, "explain", "fig_ex_layers_share.png"), fig_w=4.05)
 
 # =========================================================== 10 layer methods
 s = new("Semantics in layer construction alone: all methods A–E",
@@ -336,7 +336,7 @@ table(s, 0.45, 4.1, [2.7, 2.4, 2.4, 2.4, 2.4], rows, rh=0.4, size=13)
 box(s, 0.5, 5.45, 12.35, 0.95, [[("Conclusion: ", {"b": True, "c": ORANGE}),
  ("E sharpens the final model, but in L0–L1 it equals LapisGS. Building layers differently cannot make objects arrive earlier → ", {}),
  ("the sending order must change (Stage 3).", {"b": True})]], size=14, anchor=MSO_ANCHOR.MIDDLE)
-tb(s, 0.5, 6.42, 9.0, 0.3, [[("B, C, D: truck pilot, seed 0, median per-view change vs A at L3, * p < 0.05.", {"c": GRAY, "s": 11})]])
+tb(s, 0.5, 6.42, 9.0, 0.3, [[("Upper table: truck, seed 0, each layer at its own resolution, median per-view change vs A at L3, * p < 0.05.", {"c": GRAY, "s": 11})]])
 
 # =========================================================== 11 new order picture
 s = new("Stage 3: the new transmission order",
@@ -372,9 +372,9 @@ for r, (name, kind) in enumerate(ORD):
         tb(s, 2.55, y + 0.42, 4 * cw, 0.28, [[("base", {"s": 11, "c": NAVY, "b": True})]], align=PP_ALIGN.CENTER)
 tb(s, 2.55, 4.75, 9.5, 0.3, [[("■ object  ", {"c": ORANGE, "b": True, "s": 12}), ("■ background  ", {"c": MGRAY, "b": True, "s": 12}),
  ("number = layer of the Gaussian; framed = base;  → time / data received", {"c": GRAY, "s": 12})]])
-box(s, 0.5, 5.15, 4.0, 1.45, [[("1. Base (Formula 4)", {"b": True, "c": NAVY})], "top 10% of EVERY layer → coarse but complete scene"], size=13)
-box(s, 4.65, 5.15, 4.0, 1.45, [[("2. Queue position t (Formula 4)", {"b": True, "c": NAVY})], "the rest in one queue, by layer then importance"], size=13)
-box(s, 8.8, 5.15, 4.05, 1.45, [[("3. Objects pulled forward by w (F. 5)", {"b": True, "c": ORANGE})], "w = 1 → imp,  w = ∞ → sem,  w* chosen per scene (F. 6)"], size=13)
+box(s, 0.5, 5.15, 4.0, 1.1, [[("1. Base (Formula 4)", {"b": True, "c": NAVY})], "top 10% of EVERY layer → coarse but complete scene"], size=13)
+box(s, 4.65, 5.15, 4.0, 1.1, [[("2. Queue position t (Formula 4)", {"b": True, "c": NAVY})], "the rest in one queue, by layer then importance"], size=13)
+box(s, 8.8, 5.15, 4.05, 1.1, [[("3. Objects pulled forward by w (F. 5)", {"b": True, "c": ORANGE})], "w = 1 → imp,  w = ∞ → sem,  w* chosen per scene (F. 6)"], size=13)
 
 # =========================================================== 12 F4 (base + queue)
 fslide("Formula 4 — Base set and queue position t", "f45.png",
@@ -397,7 +397,7 @@ fslide("Formula 4 — Base set and queue position t", "f45.png",
 s = fslide("Formula 5 — Send time τ and the object priority w", "f6.png",
  "a background Gaussian keeps its place in the queue; an object Gaussian is moved w times closer to the front.",
  [("τ_i", "send time (smaller = sent earlier)"), ("t_i", "queue position (Formula 4)"),
-  ("o_i", "object flag (Formula 2): 1 object, 0 background"), ("w", "object priority ≥ 1 — the only free parameter"),
+  ("o_i", "object flag (Formula 2): 1 object, 0 background"), ("w", "object priority ≥ 1, chosen per scene (base share ρ = 0.1 is fixed)"),
   ("W_i", "factor of Gaussian i"), ("background", "W = 1 + (w−1)·0 = 1 → τ = t (place unchanged)"),
   ("object", "W = 1 + (w−1)·1 = w → τ = t / w"),
   ("limits", "w = 1 → τ = t for all = imp;  w → ∞ → objects τ → 0 = sem")],
@@ -423,50 +423,50 @@ tb(s, 7.35, top + 0.45 + 0.36 * 5 + 0.1, 5.4, 1.2, [
 
 # =========================================================== 15 w in numbers
 s = new("w in pictures: a toy queue and the real truck",
- "Left, a toy example: after the base, eight Gaussians A to H wait in the queue, and three of them, B, G and H, are objects. With w equal to 1 only one object is in the first half of the data. With w equal to 8, all three are. With sem, the objects go first of all. w never changes what is sent in the end, only when. "
- "Right, the real truck scene, model E: with the LapisGS layer order, only 37 percent of the object Gaussians have arrived after a quarter of the data. With w equal to 8, which is the value chosen for truck, 65 percent have arrived. With sem, almost all of them arrive within the first 30 percent.")
+ "Left, a toy example: after the base, eight Gaussians A to H wait in the queue, and three of them, B, G and H, are objects. With w equal to 1 only one object is in the first half of the queue. With w equal to 8, all three are. With sem, the objects go first of all. w never changes what is sent in the end, only when. "
+ "Right, the real truck scene with the exact send orders: with LapisGS, 46 percent of the object Gaussians have arrived after a quarter of the data. With SALS and w equal to 8, the value chosen for truck, 85 percent have arrived. With sem, 99 percent have arrived.")
 pic(s, os.path.join(HERE, "explain", "fig_ex_sendtime.png"), 0.35, 1.35, w=6.35)
 pic(s, os.path.join(HERE, "explain", "fig_ex_delivered.png"), 6.85, 1.35, w=6.05)
-box(s, 0.5, 4.85, 12.35, 1.2, [[("What w does: ", {"b": True, "c": NAVY}), ("larger w → objects earlier, background a little later. w never changes WHAT is sent, only WHEN.", {})],
- [("Truck at 25% of the data: ", {"b": True}), ("37% of the object Gaussians with the LapisGS order → ", {}), ("65% with w = 8", {"b": True, "c": ORANGE}), (".  Left: illustrative queue. Right: real layer sizes and object shares, objects assumed evenly spread inside a layer.", {"c": GRAY, "s": 12})]], size=14)
+box(s, 0.5, 4.9, 12.35, 0.95, [[("What w does: ", {"b": True, "c": NAVY}), ("larger w → objects earlier, background a little later. w never changes WHAT is sent, only WHEN.", {})],
+ [("Truck at 25% of the data: ", {"b": True}), ("46% of the object Gaussians with LapisGS → ", {}), ("85% with SALS (w = 8)", {"b": True, "c": ORANGE}), (".   Left: illustrative queue. Right: real truck, seed 0.", {"c": GRAY, "s": 12})]], size=14)
 
 # =========================================================== 18 F9
 s = new("Formula 6 — Choosing w automatically for each scene",
- "Formula 6 chooses w. Q is the mean PSNR over the budgets 5 to 50 percent, the first two layers' data. Among w equal to 1, 2, 4, 8 and infinity, I take the one with the best object quality, but only if the whole image is at least as good as with the LapisGS order. "
+ "Formula 6 chooses w. Q is the mean PSNR over the budgets 5 to 50 percent, the first two layers' data. Among w equal to 1, 2, 4, 8 and infinity, I take the one with the best object quality, but only if the whole image is at least as good as with the LapisGS layer order. The reference here is the final LapisGS model sent layer by layer, because the real LapisGS layer models exist only at 25, 50, 75 and 100 percent. "
  "In words: the strongest object priority that does not make the whole image worse. To be fair, the w for a scene is chosen only from the other three scenes, leave-one-scene-out. "
- "Example for truck, chosen from train, playroom and drjohnson: object quality grows with w, but sem breaks the rule in playroom, 20.36 below 20.67, so w equal to 8 is chosen. The picks are 8, 8, infinity and 8.")
+ "Example for truck, chosen from train, playroom and drjohnson: object quality grows with w, but sem breaks the rule in playroom, 20.36 below 20.67, so w equal to 8 is chosen. The picks are 8, 8, infinity and 8. The condition then holds on three of the four held-out scenes; on playroom the whole image is 0.3 dB below the reference.")
 pic(s, EQ + "f9.png", 0.55, 1.3, h=1.3)
 tb(s, 0.5, 2.7, 6.4, 3.5, [
- [("In words: ", {"b": True, "c": NAVY}), ("the strongest object priority that does not make the whole image worse than LapisGS.", {})],
+ [("In words: ", {"b": True, "c": NAVY}), ("the strongest object priority that keeps the whole image at least as good as the LapisGS layer order.", {})],
  [("Symbols", {"b": True, "c": NAVY})],
  [("• Q_obj(w), Q_whole(w)", {"b": True, "s": 12.5}), (" — mean object / whole PSNR over b = 5, 10, …, 50% (10 budgets)", {"s": 12.5})],
- [("• Q_whole(LapisGS)", {"b": True, "s": 12.5}), (" — the same for the LapisGS order", {"s": 12.5})],
+ [("• Q_whole(LapisGS)", {"b": True, "s": 12.5}), (" — the same for the final LapisGS model A sent layer by layer (unsent layers hidden)", {"s": 12.5})],
  [("• argmax … s.t.", {"b": True, "s": 12.5}), (" — best Q_obj among the w that satisfy the condition", {"s": 12.5})],
  [("• leave-one-scene-out", {"b": True, "s": 12.5}), (" — w for a scene is chosen from the other 3 scenes only, so the test scene is never seen", {"s": 12.5})],
- [("Picks: truck 8 · train 8 · playroom ∞ · drjohnson 8", {"b": True, "c": ORANGE})]], size=13.5, after=4)
+ [("Picks: truck 8 · train 8 · playroom ∞ · drjohnson 8", {"b": True, "c": ORANGE})],
+ [("Check on the held-out scene: condition holds on 3 of 4; playroom misses it by 0.3 dB (20.36 vs 20.67)", {"c": RED, "s": 12.5})]], size=13.5, after=4)
 pic(s, os.path.join(HERE, "explain", "fig_ex_autow_truck.png"), 7.05, 2.75, w=5.85)
 tb(s, 7.1, 6.1, 5.7, 0.4, [[("Real values: model E, mean 5–50%, pooled over views and seeds of the 3 training scenes.", {"c": GRAY, "s": 11})]])
 s18 = s
 
 # =========================================================== 19 one Gaussian through SALS
-s = new("One Gaussian through all of SALS, step by step",
- "This slide connects all the formulas, following one Gaussian: a small detail on the truck's wheel. Its importance is 0.86. The photos vote car, so it is an object with confidence 0.94. "
- "In LapisGS it would be in L0, trained on one-eighth-size images; in E its score is halved to 0.43, so it lands in L1, trained at a quarter size, sharper. "
- "It is not in the top ten percent of L1, so it goes to the queue, in the middle, t equal to 0.5. For truck, w is 8, so its send time becomes 0.0625: it moves from the middle of the queue to near the front. "
- "So it arrives early in the stream, while with the LapisGS order it would arrive only after all of L0, after more than a quarter of the data.")
-steps = [("1", "Importance (F1)", "α·T sum 0.80, volume ×1.07 → I = 0.86"),
+s = new("From photo votes to send time: two truck Gaussians, step by step",
+ "This slide connects the formulas. First, a small detail on the truck's wheel. Its importance is 0.86, and the photos vote car, so it is an object. In LapisGS it is in L0, trained on one-eighth-size images. In E its score is halved, so it moves to L1, trained at a quarter size. "
+ "Inside L1 its importance is still among the highest, so it is in the base and is sent in the first ten percent of the data. In the real truck model this is true for all of the about 44 thousand object Gaussians that E moves from L0 to L1. "
+ "Second, an object Gaussian that is not in the base. Its queue position is 0.4. With w equal to 8 its send time is 0.05. In the real truck model such a Gaussian arrives at about 23 percent of the data instead of 46 percent.")
+steps = [("1", "Importance (F1)", "wheel detail: α·T sum 0.80, volume ×1.07 → I = 0.86"),
  ("2", "Vote (F2)", "car 3.0 vs road 0.2 → car, q = 0.94 → object, o = 1"),
- ("3", "Layer (F3)", "A: s = 0.86 → L0 (1/8 size)  ·  E: s = 0.43 → L1 (1/4 size, sharper)"),
- ("4", "Base? (F4)", "not in the top 10% of L1 → goes to the queue"),
- ("5", "Queue (F4)", "rank 900,000 of 1,800,000 → t = 0.5 (middle)"),
- ("6", "Send time (F5, F6)", "truck w* = 8 → τ = 0.5 / 8 = 0.0625 → near the front"),
- ("7", "Viewer", "arrives early; with LapisGS order only after all of L0 (> 25% of the data)")]
+ ("3", "Layer (F3)", "LapisGS: s = 0.86 → L0 (1/8 size)  ·  E: s = 0.43 → L1 (1/4 size, sharper)"),
+ ("4", "Base? (F4)", "I = 0.86 is in the top 10% of L1 → YES → sent in the first 10% of the data"),
+ ("5", "Queue (F4)", "another truck object in L1, NOT in the base: queue position t = 0.4"),
+ ("6", "Send time (F5, F6)", "truck w* = 8 → τ = 0.4 / 8 = 0.05 → close to the front"),
+ ("7", "Viewer", "it arrives at 23% of the data instead of 46% (w = 1)")]
 for k, (n_, a, b) in enumerate(steps):
-    y = 1.35 + k * 0.7
+    y = 1.35 + k * 0.68
     rect(s, 0.6, y, 0.5, 0.5, ORANGE if k >= 3 else HEAD, n_, size=15, shape=MSO_SHAPE.OVAL)
     tb(s, 1.25, y + 0.05, 2.6, 0.45, [[(a, {"b": True, "s": 14, "c": NAVY})]])
-    box(s, 3.85, y - 0.02, 9.0, 0.55, [[(b, {"s": 13.5})]], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
-tb(s, 0.6, 6.3, 9.3, 0.3, [[("Example: a small wheel detail on the truck. Values from the examples on slides 7–13 (illustrative). Orange = new in SALS.", {"c": GRAY, "s": 11})]])
+    box(s, 3.85, y - 0.02, 9.0, 0.54, [[(b, {"s": 13.5})]], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
+tb(s, 0.6, 6.1, 9.6, 0.5, [[("Steps 1–3: illustrative numbers. Steps 4–7: checked on the real truck model (seed 0): all ≈ 44,000 objects that E moves from L0 to L1 are in the base. Orange = new in SALS.", {"c": GRAY, "s": 11})]])
 
 # =========================================================== 20 F10
 fslide("Formula 7 — How quality is measured", "f10.png",
@@ -487,19 +487,19 @@ fslide("Formula 7 — How quality is measured", "f10.png",
 # =========================================================== 22 main result
 s = new("Main result: after the first layer (25% of the data)",
  "This is the main result. With a quarter of the data, objects are 3.55 dB sharper than with LapisGS: 20.91 against 17.36, with a 95 percent confidence interval from 2.32 to 4.79, and better in all 12 runs. "
- "Object LPIPS goes from 0.573 to 0.415, also in all 12 runs. On average the whole image stays at the LapisGS level, 18.91 against 18.80; run by run it is significantly better in 3 and worse in 4 of the 12 runs, so I call it equal, not better.")
+ "Object LPIPS goes from 0.573 to 0.415, also in all 12 runs. The mean of the whole image is about equal, 18.91 against 18.80, but the scenes differ: truck is 2.5 dB better, and the other three scenes are 0.3 to 1.5 dB lower.")
 cards = [("+3.55 dB", "object PSNR", "17.36 → 20.91 dB\n95% CI [+2.32, +4.79]\n12 / 12 runs better"),
          ("0.573 → 0.415", "object LPIPS (lower = better)", "28% smaller\n12 / 12 runs better"),
-         ("18.80 → 18.91", "whole-image PSNR (dB)", "equal on average\n3 runs better, 4 worse")]
+         ("18.80 → 18.91", "whole-image PSNR (dB)", "mean about equal, but by scene:\ntruck +2.5 · train −0.3\ndrjohnson −0.3 · playroom −1.5")]
 for k, (big, lab, sub) in enumerate(cards):
     x = 0.5 + k * 4.15
     sh = box(s, x, 1.4, 3.95, 2.45, [[(big, {"b": True, "s": 34 if k == 0 else 28, "c": ORANGE if k < 2 else NAVY})],
         [(lab, {"b": True, "s": 14, "c": NAVY})]] + [[(l, {"s": 12.5, "c": GRAY})] for l in sub.split("\n")], size=13, align=PP_ALIGN.CENTER)
-bar_chart(s, 0.5, 4.0, 6.1, 2.65, ["Object PSNR", "Whole PSNR", "Background PSNR"],
+bar_chart(s, 0.5, 4.0, 6.1, 2.5, ["Object PSNR", "Whole PSNR", "Background PSNR"],
  [("LapisGS (L0 model)", (17.36, 18.80, 19.69)), ("SALS", (20.91, 18.91, 18.22))], [MGRAY, ORANGE], minv=10, maxv=23)
-box(s, 6.75, 4.0, 6.1, 2.65, [[("Reading", {"b": True, "c": NAVY})],
+box(s, 6.75, 4.0, 6.1, 2.5, [[("Reading", {"b": True, "c": NAVY})],
  "• Objects: much sharper in every run",
- "• Whole image: equal on average (3 runs better, 4 worse)",
+ "• Whole image: mean equal; truck gains, the other 3 scenes lose 0.3–1.5 dB",
  [("• Background: −1.47 dB (the cost, slide 20)", {"c": RED})],
  [("Setup: truck, train, playroom, drjohnson × seeds 0, 1, 2 = 12 runs. LapisGS = real L0 stage model. SALS = final model E with automatic w, the first 25% of its order (unsent Gaussians hidden). Paired Wilcoxon per run, p < 0.05.", {"c": GRAY, "s": 11})]], size=13.5)
 
@@ -507,7 +507,7 @@ box(s, 6.75, 4.0, 6.1, 2.65, [[("Reading", {"b": True, "c": NAVY})],
 s = new("Layer by layer: objects (absolute values)",
  "Here are the objects layer by layer, absolute values. LapisGS reaches 17.36, 20.93, 23.92 and 24.92 dB after L0 to L3. E sent layer by layer is almost the same. "
  "SALS is 3.55 dB better after L0, 1.98 after L1 and 0.47 after L2, and at the end it equals the final model E. Object LPIPS is better at every layer in all 12 runs. "
- "The chart shows the whole stream: the orange SALS curve is far above LapisGS in the slow-network zone, up to 50 percent.")
+ "At L2 the gain is not in every scene: on playroom the object is 0.2 dB below LapisGS. The chart shows the whole stream: the orange SALS curve is far above LapisGS in the slow-network zone, up to 50 percent.")
 rows = [["Object PSNR (dB)", "L0 (25%)", "L1 (50%)", "L2 (75%)", "L3 (100%)"],
  ["LapisGS", "17.36", "20.93", "23.92", "24.92"],
  ["E, layer by layer", "17.42 (+0.06)", "20.90 (−0.02)", "23.95 (+0.03)", "25.02 (+0.10)"],
@@ -524,13 +524,14 @@ for j in range(5):
 pic(s, os.path.join(HERE, "..", "figures", "fig_sals_object_curve.png"), 7.4, 1.35, w=5.5)
 tb(s, 0.5, 5.0, 6.8, 1.5, [
  [("(k/0) = runs significantly better / worse, paired Wilcoxon over test views, p < 0.05. Mean of 12 runs.", {"c": GRAY, "s": 11})],
- [("Gain is largest where it matters most: L0 +3.55 dB, L1 +1.98 dB; at L3 everything is the final model.", {"b": True, "s": 13})]], size=12)
+ [("Gain is largest where it matters most: L0 +3.55 dB, L1 +1.98 dB; at L3 everything is the final model.", {"b": True, "s": 13})],
+ [("By scene, L0 and L1 gain in all four scenes; at L2 playroom is −0.2 dB.", {"s": 12})]], size=12)
 tb(s, 7.4, 4.35, 5.45, 0.6, [[("Object PSNR vs data received. LapisGS = real stage models; lavender = layer order on the final model E.", {"c": GRAY, "s": 10.5})]])
 
 # =========================================================== 24 cost
 s = new("Layer by layer: whole image and background (the cost)",
  "Here is the cost, reported honestly. Because objects go first, the background arrives later: at L0 the background is 1.47 dB lower than LapisGS, at L1 2.78 dB lower, at L2 0.80. "
- "The whole image is equal at L0, 1.26 dB lower exactly at 50 percent, and equal at the end. Averaged over the first two layers, 5 to 50 percent, the whole image is 0.73 dB better than the LapisGS order, and never worse in any run; this is the condition of Formula 6. "
+ "The mean of the whole image is equal at L0, 1.26 dB lower exactly at 50 percent, and equal at the end. By scene, truck gains in the whole image, and the other three scenes lose, most on playroom: 1.5 dB at L0 and 3.6 dB at L1. The condition of Formula 6 uses another reference, the final LapisGS model sent layer by layer; against that one the whole image is 0.73 dB better on average over 5 to 50 percent. "
  "w controls this trade-off: a smaller w gives less background loss but also less object gain.")
 rows = [["PSNR (dB)", "L0 whole / bg", "L1 whole / bg", "L2 whole / bg", "L3 whole"],
  ["LapisGS", "18.80 / 19.69", "22.17 / 22.99", "24.81 / 25.45", "25.67"],
@@ -539,20 +540,21 @@ rows = [["PSNR (dB)", "L0 whole / bg", "L1 whole / bg", "L2 whole / bg", "L3 who
 def cf24(i, j, v, r):
     if i == 3: r.font.bold = True
 table(s, 0.45, 1.35, [2.2, 2.6, 2.6, 2.6, 2.3], rows, rh=0.5, size=14, color_fn=cf24)
-bar_chart(s, 0.5, 3.5, 6.2, 3.1, ["L0", "L1", "L2", "L3"],
+bar_chart(s, 0.5, 3.5, 6.2, 2.95, ["L0", "L1", "L2", "L3"],
  [("Δ whole", (0.11, -1.26, -0.33, 0.01)), ("Δ background", (-1.47, -2.78, -0.80, -0.05))], [NAVY, MGRAY],
  title="SALS − LapisGS (dB)", numfmt='+0.00;-0.00', minv=-3.2, maxv=0.6, lsize=11)
-box(s, 6.85, 3.5, 6.0, 3.1, [
- [("✘ ", {"c": RED, "b": True}), ("Background arrives later — the price of objects first", {})],
+box(s, 6.85, 3.5, 6.0, 2.95, [
+ [("✘ ", {"c": RED, "b": True}), ("Background arrives later — the price of objects first; worst on playroom: −3.3 / −5.8 dB (L0 / L1)", {})],
  [("✘ ", {"c": RED, "b": True}), ("Exactly at 50%: whole −1.26 dB vs the LapisGS L0+L1 model", {})],
- [("✔ ", {"c": GREEN, "b": True}), ("Averaged over 5–50%: whole +0.73 dB vs the LapisGS order (better in 6 runs, worse in none) = condition of Formula 6", {})],
+ [("✘ ", {"c": RED, "b": True}), ("By scene (whole, L0 / L1): truck +2.5 / +1.5 · train −0.3 / −0.7 · drjohnson −0.3 / −2.3 · playroom −1.5 / −3.6", {})],
  [("✔ ", {"c": GREEN, "b": True}), ("At the end (L3) everything is equal", {})],
+ [("Formula 6 uses a different reference (final model A, layer by layer, 5–50%): there whole +0.73 dB", {"c": GRAY, "s": 12})],
  [("w controls the trade-off: smaller w → less background loss, less object gain (slide 23)", {"c": GRAY, "s": 12})]], size=13.5)
 
 # =========================================================== 25 per scene + how much earlier
 s = new("Per scene: objects after L0, and how much earlier they appear",
  "Per scene, mean of three seeds. SALS is better in every scene after the first layer: the gain is largest on truck, 6.7 dB, and smallest on train, 2.1 dB, where the object is dark. "
- "How much earlier? The object quality that LapisGS has after two layers, 50 percent of the data, SALS reaches with 10 percent on truck, 15 on drjohnson, 20 on playroom and 30 on train, so 1.7 to 5 times earlier. At 10 percent of the data, objects are 19.1 dB with SALS against 14.8 with the LapisGS order.")
+ "How much earlier? The object quality of the LapisGS L0 model, which needs 25 percent of the data, SALS reaches with 10 percent in every scene and seed, so 2.5 times earlier. The quality after two layers, 50 percent, SALS reaches with 10 percent on truck, 30 on drjohnson, 40 on playroom and 45 on train. So the advantage is large for the first layer, and for the second layer it depends on the scene.")
 rows = [["Scene", "LapisGS L0", "SALS L0", "LapisGS L1", "SALS L1"],
  ["truck", "14.62", "21.34", "18.48", "22.91"], ["train", "14.25", "16.36", "17.49", "18.41"],
  ["playroom", "19.71", "22.05", "23.56", "24.86"], ["drjohnson", "20.87", "23.91", "24.18", "25.46"]]
@@ -560,25 +562,27 @@ def cf25(i, j, v, r):
     if j in (2, 4): r.font.bold = True; r.font.color.rgb = ORANGE
 table(s, 0.45, 1.35, [1.55, 1.3, 1.15, 1.3, 1.15], rows, rh=0.42, size=13, color_fn=cf25)
 tb(s, 0.5, 3.5, 6.5, 0.3, [[("Object PSNR (dB), mean of 3 seeds. Gain in every scene.", {"c": GRAY, "s": 11})]])
-rows = [["Scene", "SALS needs*", "Earlier by"], ["truck", "10%", "5×"], ["drjohnson", "15%", "3.3×"], ["playroom", "20%", "2.5×"], ["train", "30%", "1.7×"]]
-table(s, 0.45, 3.9, [1.55, 1.6, 1.4], rows, rh=0.4, size=13)
-box(s, 5.15, 3.9, 1.9, 2.0, [[("At 10%", {"b": True, "c": NAVY})], [("SALS 19.1", {"b": True, "s": 15, "c": ORANGE})], [("LapisGS 14.8", {"b": True, "s": 13, "c": MGRAY})], [("object dB", {"c": GRAY, "s": 10.5})]], size=12)
-tb(s, 0.5, 5.95, 6.6, 0.5, [[("* data SALS needs to reach the object quality LapisGS has after two layers (50%).", {"c": GRAY, "s": 11})]])
-bar_chart(s, 7.3, 1.35, 5.55, 5.2, ["truck", "train", "playroom", "drjohnson"],
+rows = [["Data SALS needs for", "L0 quality (25%)", "L1 quality (50%)"], ["truck", "10%  (2.5×)", "10%  (5×)"], ["drjohnson", "10%  (2.5×)", "30%  (1.7×)"], ["playroom", "10%  (2.5×)", "40%  (1.25×)"], ["train", "10%  (2.5×)", "45%  (1.1×)"]]
+def cf25b(i, j, v, r):
+    if j == 1: r.font.bold = True; r.font.color.rgb = ORANGE
+table(s, 0.45, 3.9, [2.45, 2.0, 2.0], rows, rh=0.4, size=13, color_fn=cf25b)
+tb(s, 0.5, 5.95, 6.6, 0.55, [[("Smallest data share (steps of 5%) at which SALS reaches the object PSNR of the real LapisGS L0 or L0+L1 model; the same in all 3 seeds. In brackets: how many times earlier.", {"c": GRAY, "s": 11})]])
+bar_chart(s, 7.3, 1.35, 5.55, 5.1, ["truck", "train", "playroom", "drjohnson"],
  [("LapisGS L0", (14.62, 14.25, 19.71, 20.87)), ("SALS L0", (21.34, 16.36, 22.05, 23.91))], [MGRAY, ORANGE],
  title="Object PSNR after L0 (25%), dB", minv=10, maxv=26, lsize=11)
 
 # =========================================================== 27b zoom
 s = new("Visible differences: red-box zoom at 25% of the data, all four scenes",
- "This slide zooms into the red box of every scene at 25 percent of the data. With the LapisGS order the object is broken; with the semantic orders it is close to the ground truth. "
+ "This slide zooms into the red box of every scene at 25 percent of the data. Sent layer by layer the object is broken; with the semantic orders it is much closer to the ground truth. All pictures use the final model E with unsent Gaussians hidden. The real LapisGS L0 model looks better than the first column, by about 1 to 2.5 dB on average, so the fair numbers are in the tables on slides 18 to 21. "
  "Train is the hardest scene: the object is dark and all orders stay blurry, which matches its smaller gain in the tables.")
-w, h = pic(s, os.path.join(HERE, "..", "figures", "sals_redbox_zoom_E.png"), 0.45, 1.3, h=5.35)
-box(s, 0.45 + w + 0.2, 1.3, 12.9 - (0.45 + w + 0.2), 5.35, [
+w, h = pic(s, os.path.join(HERE, "..", "figures", "sals_redbox_zoom_E.png"), 0.45, 1.3, h=5.2)
+box(s, 0.45 + w + 0.2, 1.3, 12.9 - (0.45 + w + 0.2), 3.3, [
  [("Zoom on the object at 25%", {"b": True, "c": NAVY})],
- "seq = LapisGS order", "imp = base + importance", "sem = objects first (w = ∞)",
+ "seq = layer by layer (final model, unsent Gaussians hidden)", "imp = base + importance", "sem = objects first (w = ∞)",
  [("SALS: playroom = sem; truck, train, drjohnson = w 8 (between imp and sem)", {"b": True, "c": ORANGE})],
  [("Train is hardest: dark object, all orders blurry → smallest gain", {"c": GRAY})],
- [("Model E, box PSNR above each crop.", {"c": GRAY, "s": 11})]], size=12.5)
+ [("The real LapisGS L0 model is better than the seq column (17.36 vs 15.49 dB on average). Fair comparison: slides 18–21.", {"c": RED})],
+ [("Model E, one test view per scene, PSNR above each crop.", {"c": GRAY, "s": 11})]], size=12.5)
 
 # =========================================================== 28 ablation all orders
 s = new("All transmission orders on model E (ablation)",
@@ -592,41 +596,43 @@ rows = [["Order (25% of data)", "Object", "Whole", "Background"],
 rows = rows[:-1]
 table(s, 0.45, 1.3, [2.5, 1.2, 1.2, 1.45], rows, rh=0.37, size=13)
 tb(s, 6.95, 1.3, 5.9, 1.0, [[("PSNR (dB), mean of 12 runs, final model E, unsent Gaussians hidden. That is why seq is 15.49 here and not 17.36 (real LapisGS L0 model, slides 18–21).", {"c": GRAY, "s": 11})]])
+pic(s, os.path.join(HERE, "..", "figures", "fig_sals_tradeoff.png"), 6.95, 1.85, w=5.95)
+tb(s, 6.95, 3.52, 5.95, 0.6, [[("Mean over 5–50%. Dashed = final model A layer by layer; star = w chosen from the other 3 scenes. On playroom the star falls 0.3 dB left of the line.", {"c": GRAY, "s": 11})]])
 pic(s, os.path.join(HERE, "explain", "fig_ex_knob_truck.png"), 0.45, 4.35, h=2.4)
-box(s, 7.75, 4.35, 5.1, 2.2, [
+box(s, 7.75, 4.4, 5.1, 2.1, [
  [("Real truck (chart on the left)", {"b": True, "c": NAVY})],
  "Left: the truck gets sharper as w grows (w = 8 and sem reach 22 dB at 30%).",
- "Right: the whole image stays far above the layer order for every w.",
+ "Right: on truck the whole image stays above the layer order for every w (not so on playroom, top right).",
  [("• Larger w → sharper objects, less background: w is a real control knob", {"b": True})],
  ], size=12.5)
 
 # =========================================================== 29 contributions
 s = new("Contributions (novelty)",
  "My contributions. First, semantics in two places, layer construction and transmission, as one framework. Second, a new transmission order: base from all layers, then objects, then the rest, while LapisGS sends whole layers one after another. "
- "Third, w as an automatic object-priority knob with a quality guarantee: the strongest priority that keeps the whole image at least at the LapisGS level, chosen per scene and tested on unseen scenes. "
- "Fourth, the evidence: semantics in layer construction alone gives no early gain, but together with semantic transmission objects are 3.55 dB sharper at 25 percent and appear 1.7 to 5 times earlier.")
+ "Third, w as an automatic object-priority knob: the strongest priority that keeps the whole image at least at the level of the LapisGS layer order, chosen per scene and tested on unseen scenes, where the condition held in three of four. "
+ "Fourth, the evidence: semantics in layer construction alone gives no early gain, but together with semantic transmission objects are 3.55 dB sharper at 25 percent and reach the LapisGS L0 quality 2.5 times earlier.")
 C4 = [("1", "Semantics in two places", "layer construction (E) AND transmission order, in one framework (SALS)"),
       ("2", "A new transmission order", "base from all layers → objects → rest; LapisGS sends whole layers one after another"),
-      ("3", "w as an automatic priority knob", "strongest object priority that keeps the whole image ≥ LapisGS; chosen per scene, tested on unseen scenes"),
-      ("4", "Evidence", "layer construction alone: L0 +0.06 dB; with semantic transmission: +3.55 dB at 25%, objects 1.7–5× earlier")]
+      ("3", "w as an automatic priority knob", "strongest object priority that keeps the whole image ≥ the LapisGS layer order; tested on unseen scenes (held in 3 of 4)"),
+      ("4", "Evidence", "layer construction alone: L0 +0.06 dB; with semantic transmission: +3.55 dB at 25% of the data; L0 object quality 2.5× earlier in every scene")]
 for k, (n_, a, b) in enumerate(C4):
-    x = 0.5 + (k % 2) * 6.25; y = 1.4 + (k // 2) * 2.6
-    box(s, x, y, 6.1, 2.4, [[(n_ + "  ", {"b": True, "c": ORANGE, "s": 28}), (a, {"b": True, "c": NAVY, "s": 19})], [(b, {"s": 17})]], size=17)
+    x = 0.5 + (k % 2) * 6.25; y = 1.5 + (k // 2) * 2.4
+    box(s, x, y, 6.1, 2.1, [[(n_ + "  ", {"b": True, "c": ORANGE, "s": 28}), (a, {"b": True, "c": NAVY, "s": 19})], [(b, {"s": 17})]], size=17)
 
 # =========================================================== 30 limitations & conclusion
 s = new("Limitations and conclusion",
- "Limitations: the background arrives later in the first two layers, 1.5 to 2.8 dB lower. A slow network here means a small data budget, not a measured network trace. The bytes of LapisGS opacity updates are not counted, which favours LapisGS. And the w selection was checked on four scenes only, and the rule was defined after the results were known, although it is tested leave-one-scene-out. "
- "Conclusion: with SALS, a viewer on a slow network sees the important objects earlier and sharper, in all twelve runs, while the whole image stays at the LapisGS level on average over the first two layers.")
+ "Limitations: the background arrives later in the first two layers, 1.5 to 2.8 dB lower on average, and the whole image is lower in three of the four scenes. A slow network here means a small data budget, not a measured network trace. The bytes of LapisGS opacity updates are not counted, which favours LapisGS. And the w selection was checked on four scenes only, and the rule was defined after the results were known, although it is tested leave-one-scene-out; on playroom the condition was missed by 0.3 dB. "
+ "Conclusion: with SALS, a viewer on a slow network sees the important objects earlier and sharper, in all twelve runs. The price is a later background.")
 box(s, 0.5, 1.4, 6.1, 4.0, [[("Limitations", {"b": True, "c": RED, "s": 16})],
- "• Background arrives later in L0–L1 (−1.5 to −2.8 dB)",
+ "• Background later in L0–L1 (−1.5 / −2.8 dB); whole image lower in 3 of 4 scenes",
  "• \"Slow network\" = small data budget, not a real network trace",
  "• LapisGS opacity-update bytes not counted (favours LapisGS)",
- "• w selection on 4 scenes only; rule defined after the results (but tested leave-one-scene-out)"], size=18)
+ "• w selection on 4 scenes only; rule defined after the results, tested leave-one-scene-out (playroom misses it by 0.3 dB)"], size=17)
 box(s, 6.75, 1.4, 6.1, 4.0, [[("Conclusion", {"b": True, "c": GREEN, "s": 16})],
  [("With SALS, a viewer on a slow network sees the important objects ", {}), ("earlier and sharper", {"b": True}), (" in all 12 runs", {})],
  "• L0: object +3.55 dB, LPIPS 0.573 → 0.415",
- "• objects 1.7–5× earlier",
- "• whole image at the LapisGS level on average over the first two layers"], size=18)
+ "• LapisGS L0 object quality with 10% instead of 25% of the data, in every scene",
+ "• price: a later background; w controls the balance"], size=17)
 box(s, 0.5, 5.6, 12.35, 0.85, [[("Future work: ", {"b": True, "c": NAVY}), ("real network traces · user gaze / viewport · more scenes · finer w grid", {})]], size=14, anchor=MSO_ANCHOR.MIDDLE)
 
 # drop original v16 slides except the title

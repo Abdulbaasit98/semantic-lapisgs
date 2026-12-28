@@ -1,5 +1,7 @@
 # Streaming order experiment — full results, all methods, 12 runs
 
+> Note: `A-seq (LapisGS)` in this file is the **final** model A sent layer by layer with unsent Gaussians hidden. It is weaker than the real LapisGS stage models at 25–75 % of the data. For the comparison with the real stage models see `layer_by_layer_vs_lapisgs.md` and `analysis/check_vs_real_lapisgs.py`.
+
 Data: 4 scenes (truck, train, playroom, drjohnson) × 3 seeds = 12 runs. Metrics per test view at display resolution; object/background masks from Mask2Former (ADE20K thing/stuff). PSNR higher is better, **LPIPS lower is better**. Reference for all differences: **A-seq = plain LapisGS**. Generated 2026-12-21.
 
 ## 1. Methods

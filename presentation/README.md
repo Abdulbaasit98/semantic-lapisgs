@@ -1,6 +1,6 @@
 # Re-presentation slides (SALS, December 2026)
 
-- `Defense_SALS_Abduganiev_v3.pptx` / `.pdf`: 25 slides in the SMN Lab template, with explanatory figures (v2 kept for reference).
+- `Defense_SALS_Abduganiev_v4.pptx` / `.pdf`: 25 slides in the SMN Lab template, with explanatory figures (older versions v2 and v3 had wrong "1.7–5× earlier" values and were removed; they stay in the git history).
 - `build_deck.py`: builds the deck with python-pptx from the template in `assets/`, the formula images in `eq/` and the figures in `../figures/`.
 - `formula_images.py`: renders the formula images (`eq/*.png`) with matplotlib.
 
