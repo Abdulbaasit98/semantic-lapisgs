@@ -4,7 +4,6 @@ fig_ex_vote.png        : how one Gaussian gets its label (illustrative numbers)
 fig_ex_layers_share.png: REAL share of object Gaussians in L0..L3, model A vs E (mean of 12 runs, stream meta files)
 fig_ex_sendtime.png    : send time tau = t / W on a queue, w = 1, 8, sem (illustrative queue)
 fig_ex_delivered.png   : REAL truck layer sizes and object shares -> share of all object Gaussians delivered vs data,
-                         for the layer order and w = 1, 2, 8, sem (objects assumed evenly spread inside each layer)
 fig_ex_knob_truck.png  : REAL truck, model E, mean of 3 seeds: object and whole PSNR vs data for seq, w = 1, 2, 8, sem
 fig_ex_autow_truck.png : REAL choice of w for truck from the other three scenes (pooled 5-50 % means)
 """
@@ -73,41 +72,28 @@ for r, (lab, w) in enumerate(rows):
     nobj = obj[order[:4]].sum()
     ax.text(-0.25, y, lab, ha="right", va="center", fontsize=15, fontweight="bold", color=NV)
     ax.text(8.15, y, f"{nobj} of 3 objects\nin the first half", va="center", fontsize=13, color=OR if nobj == 3 else "#444", fontweight="bold" if nobj == 3 else None)
-ax.axvline(3.95, color=NV, ls=":", lw=2); ax.text(3.95, 3.62, "half of the data", ha="center", fontsize=12.5, color=NV)
+ax.axvline(3.95, color=NV, ls=":", lw=2); ax.text(3.95, 3.62, "half of the queue", ha="center", fontsize=12.5, color=NV)
 ax.set_xlim(-2.6, 10.3); ax.set_ylim(-0.95, 3.85); ax.axis("off")
 ax.annotate("", xy=(7.9, -0.85), xytext=(0, -0.85), arrowprops=dict(arrowstyle="->", color="#666"))
 ax.text(3.95, -0.93, "sent first  →  sent last", ha="center", va="top", fontsize=12, color="#666")
 ax.set_title("Send order after the base: τ = t / W  (W = w for objects, 1 for background)")
 save(f, "fig_ex_sendtime.png")
 
-# ---------------------------------------------------------------- 4 real truck layer stats -> share of objects delivered
-m = json.load(open(os.path.join(DATA, "stream_w", "meta", "stream_meta_truck_s0_w.json")))["E"]
-sizes = np.array(m["sizes"]); share = np.array(m["thing_share_per_layer"]); M = sizes.sum()
-rng = np.random.default_rng(0)
-lay = np.repeat(np.arange(4), sizes); isobj = np.concatenate([rng.random(n) < s for n, s in zip(sizes, share)])
-idx = np.arange(M); start = np.concatenate([[0], np.cumsum(sizes)[:-1]])
-pos_in = idx - start[lay]; base = pos_in < np.round(0.1 * sizes[lay])
-rest = idx[~base]; tq = np.arange(len(rest)) / len(rest)
-def order(w):
-    if w == "seq": return idx
-    if w == "sem": key = np.where(isobj[rest], tq - 1, tq)
-    else: key = np.where(isobj[rest], tq / w, tq)
-    return np.concatenate([idx[base], rest[np.argsort(key, kind="stable")]])
-b = np.linspace(0, 1, 101); tot = isobj.sum()
+# ---------------------------------------------------------------- 4 real truck: share of the object Gaussians received
+# exact orders rebuilt with build_orders() from I_raw.npy and label.npy of truck, seed 0 (results/streaming/truck_s0_object_delivery.csv)
+D = pd.read_csv(os.path.join(DATA, "..", "truck_s0_object_delivery.csv"))
 f, ax = plt.subplots(figsize=(10.5, 5.2))
-for w, col, lab, lw in (("seq", GR, "LapisGS layer order", 2.4), (1, LV, "w = 1 (base + importance)", 2), (2, "#7E76B8", "w = 2", 2),
-                        (8, OR, "w = 8 (SALS for truck)", 3), ("sem", NV, "sem (w = ∞)", 2)):
-    o = order(w); cum = np.cumsum(isobj[o]) / tot
-    yy = cum[np.clip((b * M).astype(int) - 1, 0, M - 1)] * 100; yy[0] = 0
-    ax.plot(b * 100, yy, color=col, lw=lw, ls="--" if w == "seq" else "-", label=lab)
-    if w in ("seq", 8):
-        v = yy[25]; ax.annotate(f"{v:.0f}% of objects", (25, v), xytext=(30, v - 12 if w == "seq" else v + 5), fontsize=13, color=col,
-                               arrowprops=dict(arrowstyle="->", color=col))
-ax.axvline(25, color="#ccc", lw=1); ax.text(25, 102, "25% of data (= L0 in LapisGS)", ha="center", fontsize=11.5, color="#555")
-ax.set_xlabel("data received (%)"); ax.set_ylabel("object Gaussians received (%)"); ax.set_xlim(0, 100); ax.set_ylim(0, 108)
-ax.legend(frameon=False, loc="lower right", fontsize=12.5); ax.set_title("Truck: how fast the object Gaussians arrive")
-ax.text(0, -0.2, f"Real truck model E (seed 0): {M:,} Gaussians, object share per layer {', '.join(f'{s*100:.0f}%' for s in share)}; objects assumed evenly spread inside a layer.",
-        transform=ax.transAxes, fontsize=10.5, color="#666")
+for c, col, lab, lw in (("A_seq", GR, "LapisGS (layer by layer)", 2.6), ("E_imp", LV, "w = 1 (base + importance)", 2), ("E_w2", "#7E76B8", "w = 2", 2),
+                        ("E_w8", OR, "w = 8 (SALS for truck)", 3), ("E_sem", NV, "sem (w = ∞)", 2)):
+    ax.plot(D.data_percent, D[c], color=col, lw=lw, ls="--" if c == "A_seq" else "-", label=lab)
+    if c in ("A_seq", "E_w8"):
+        v = D[c][25]; ax.annotate(f"{v:.0f}% of objects", (25, v), xytext=(33 if c == "A_seq" else 41, v - 15 if c == "A_seq" else 91), fontsize=15,
+                                  color="#666" if c == "A_seq" else OR, fontweight="bold", zorder=9,
+                                  bbox=dict(fc="white", ec="none", pad=1.5), arrowprops=dict(arrowstyle="->", color=col))
+ax.axvline(25, color="#ccc", lw=1); ax.text(25, 103, "25% of the data", ha="center", fontsize=12, color="#555")
+ax.set_xlabel("data received (%)"); ax.set_ylabel("object Gaussians received (%)"); ax.set_xlim(0, 100); ax.set_ylim(0, 110)
+ax.legend(frameon=False, loc="lower right", fontsize=13); ax.set_title("Real truck: how fast the object Gaussians arrive")
+ax.text(0, -0.2, "Truck, seed 0: 2,415,729 Gaussians. Exact send orders; LapisGS = model A, the others = model E.", transform=ax.transAxes, fontsize=11.5, color="#666")
 save(f, "fig_ex_delivered.png")
 
 # ---------------------------------------------------------------- 5 real truck curves: w as a knob

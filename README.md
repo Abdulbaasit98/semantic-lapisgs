@@ -5,7 +5,7 @@
 Layered 3D Gaussian Splatting ([LapisGS](https://github.com/nus-vv-streams/lapis-gs)) streams a scene as four cumulative layers L0 → L3. On a slow network the viewer looks at the first layers for a long time, and there the important objects are blurry, because the layers are built and sent by photometric importance only. This repository uses **semantics in two places**:
 
 1. **Layer construction (offline):** every Gaussian is labelled object (*thing*) or background (*stuff*) from Mask2Former (ADE20K) segmentations by contribution-weighted multi-view voting, and object Gaussians get the class weight ω = 0.5 in the layer score (model **E**), so that their fine detail is trained in the higher-resolution layers.
-2. **Transmission order (online, no retraining):** the 10 % most important Gaussians of **every** layer are sent first, then the object Gaussians with a priority **w**, then the rest; **w is chosen automatically** for each scene as the strongest priority that keeps the whole image at least at the level of the LapisGS order.
+2. **Transmission order (online, no retraining):** the 10 % most important Gaussians of **every** layer are sent first, then the object Gaussians with a priority **w**, then the rest; **w is chosen automatically** for each scene as the strongest priority that keeps the whole image at least at the level of the final LapisGS model sent layer by layer.
 
 Together this is **SALS** (semantic-aware layered streaming).
 
@@ -18,8 +18,9 @@ Together this is **SALS** (semantic-aware layered streaming).
 | Object PSNR after L0 (25 % of the data) | 17.36 dB | **20.91 dB** (+3.55, better in 12/12 runs) |
 | Object LPIPS after L0 (lower is better) | 0.573 | **0.415** (12/12) |
 | Object PSNR after L1 (50 %) | 20.93 dB | **22.91 dB** (+1.98, 10/12) |
-| Data needed for LapisGS's two-layer object quality | 50 % | **10–30 %** (1.7–5× earlier) |
-| Whole image after L0 | 18.80 dB | 18.91 dB (equal on average; 3 runs better, 4 worse) |
+| Data needed for the object PSNR of the LapisGS L0 model | 25 % | **10 %** in every scene and seed (2.5× earlier) |
+| Data needed for the object PSNR of the LapisGS L0+L1 model | 50 % | 10 % truck, 30 % drjohnson, 40 % playroom, 45 % train (1.1–5× earlier) |
+| Whole image after L0 | 18.80 dB | 18.91 dB (mean about equal, but truck +2.5, train −0.3, drjohnson −0.3, playroom −1.5 dB) |
 | Background after L0 / L1 (the cost) | 19.69 / 22.99 dB | 18.22 / 20.20 dB (−1.47 / −2.78) |
 
 No retraining for the transmission order, no extra transmitted data, LapisGS-compatible layers.
@@ -65,16 +66,18 @@ E sent layer by layer equals LapisGS in L0–L1: the early gain comes from the t
 
 ### Per scene (object PSNR, mean of 3 seeds)
 
-| Scene | LapisGS L0 | SALS L0 | LapisGS L1 | SALS L1 | SALS needs for LapisGS-L1 quality |
-|---|---|---|---|---|---|
-| truck | 14.62 | **21.34** | 18.48 | **22.91** | 10 % (5×) |
-| train | 14.25 | **16.36** | 17.49 | **18.41** | 30 % (1.7×) |
-| playroom | 19.71 | **22.05** | 23.56 | **24.86** | 20 % (2.5×) |
-| drjohnson | 20.87 | **23.91** | 24.18 | **25.46** | 15 % (3.3×) |
+| Scene | LapisGS L0 | SALS L0 | LapisGS L1 | SALS L1 | Data for LapisGS-L0 quality | Data for LapisGS-L1 quality |
+|---|---|---|---|---|---|---|
+| truck | 14.62 | **21.34** | 18.48 | **22.91** | 10 % (2.5×) | 10 % (5×) |
+| train | 14.25 | **16.36** | 17.49 | **18.41** | 10 % (2.5×) | 45 % (1.1×) |
+| playroom | 19.71 | **22.05** | 23.56 | **24.86** | 10 % (2.5×) | 40 % (1.25×) |
+| drjohnson | 20.87 | **23.91** | 24.18 | **25.46** | 10 % (2.5×) | 30 % (1.7×) |
+
+LapisGS = its real stage models (L0, L0+L1). Data shares are the smallest 5 % step at which SALS reaches their object PSNR; reproduce with `python analysis/check_vs_real_lapisgs.py`.
 
 ### Visual results (model E, 25 % of the data)
 
-Red-box zoom on the object, every scene: LapisGS order (`seq`), importance order (`imp`), objects first (`sem`) and ground truth. SALS uses `sem` for playroom and w = 8 (between `imp` and `sem`) for the other scenes.
+Red-box zoom on the object, every scene: layer order on the final model with unsent Gaussians hidden (`seq`; the real LapisGS L0 model is better, 17.36 against 15.49 dB on average), importance order (`imp`), objects first (`sem`) and ground truth. SALS uses `sem` for playroom and w = 8 (between `imp` and `sem`) for the other scenes.
 
 ![Red-box zoom, model E](figures/sals_redbox_zoom_E.png)
 
@@ -93,7 +96,8 @@ Larger w → sharper objects, less background (at 25 %, model E: object 20.16 �
 
 ### Costs and limitations (reported openly)
 
-* The background arrives later: −1.47 dB after L0 and −2.78 dB after L1; the whole image is −1.26 dB at exactly 50 %. Averaged over 5–50 % the whole image is +0.73 dB above the LapisGS order (6/0).
+* The background arrives later: −1.47 dB after L0 and −2.78 dB after L1 on average, worst on playroom (−3.30 and −5.76 dB); the whole image is +0.11 dB after L0 and −1.26 dB after L1 on average, and it is lower than the LapisGS stage models on train, playroom and drjohnson.
+* The rule for w uses a weaker reference, the final LapisGS model sent layer by layer with unsent Gaussians hidden; against it the whole image is +0.73 dB over 5–50 % (6/0). On held-out playroom the condition is missed by 0.3 dB.
 * On playroom itself the chosen w = ∞ falls about 0.3 dB below the LapisGS order on the whole image; the selection rule was defined after the results and is validated leave-one-scene-out on four scenes.
 * Bytes of LapisGS opacity updates are not counted (in favour of LapisGS); "slow network" means a small data budget, not a measured network trace.
 * Pre-registrations: `results/preregistration/PREDICTIONS_AUTO_W.txt`, `PREDICTIONS_TIME_W.txt`; outcomes in `results/streaming/autow/`. Full tables: `results/streaming/tables/layer_by_layer_vs_lapisgs.md`.
