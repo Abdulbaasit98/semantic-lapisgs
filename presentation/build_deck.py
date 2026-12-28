@@ -487,10 +487,10 @@ fslide("Formula 7 — How quality is measured", "f10.png",
 # =========================================================== 22 main result
 s = new("Main result: after the first layer (25% of the data)",
  "This is the main result. With a quarter of the data, objects are 3.55 dB sharper than with LapisGS: 20.91 against 17.36, with a 95 percent confidence interval from 2.32 to 4.79, and better in all 12 runs. "
- "Object LPIPS goes from 0.573 to 0.415, also in all 12 runs. And the whole image is not worse: 18.91 against 18.80.")
+ "Object LPIPS goes from 0.573 to 0.415, also in all 12 runs. On average the whole image stays at the LapisGS level, 18.91 against 18.80; run by run it is significantly better in 3 and worse in 4 of the 12 runs, so I call it equal, not better.")
 cards = [("+3.55 dB", "object PSNR", "17.36 → 20.91 dB\n95% CI [+2.32, +4.79]\n12 / 12 runs better"),
          ("0.573 → 0.415", "object LPIPS (lower = better)", "28% smaller\n12 / 12 runs better"),
-         ("18.80 → 18.91", "whole-image PSNR (dB)", "not worse than LapisGS")]
+         ("18.80 → 18.91", "whole-image PSNR (dB)", "equal on average\n3 runs better, 4 worse")]
 for k, (big, lab, sub) in enumerate(cards):
     x = 0.5 + k * 4.15
     sh = box(s, x, 1.4, 3.95, 2.45, [[(big, {"b": True, "s": 34 if k == 0 else 28, "c": ORANGE if k < 2 else NAVY})],
@@ -499,7 +499,7 @@ bar_chart(s, 0.5, 4.0, 6.1, 2.65, ["Object PSNR", "Whole PSNR", "Background PSNR
  [("LapisGS (L0 model)", (17.36, 18.80, 19.69)), ("SALS", (20.91, 18.91, 18.22))], [MGRAY, ORANGE], minv=10, maxv=23)
 box(s, 6.75, 4.0, 6.1, 2.65, [[("Reading", {"b": True, "c": NAVY})],
  "• Objects: much sharper in every run",
- "• Whole image: same level as LapisGS",
+ "• Whole image: equal on average (3 runs better, 4 worse)",
  [("• Background: −1.47 dB (the cost, slide 20)", {"c": RED})],
  [("Setup: truck, train, playroom, drjohnson × seeds 0, 1, 2 = 12 runs. LapisGS = real L0 stage model. SALS = final model E with automatic w, the first 25% of its order (unsent Gaussians hidden). Paired Wilcoxon per run, p < 0.05.", {"c": GRAY, "s": 11})]], size=13.5)
 
@@ -545,7 +545,7 @@ bar_chart(s, 0.5, 3.5, 6.2, 3.1, ["L0", "L1", "L2", "L3"],
 box(s, 6.85, 3.5, 6.0, 3.1, [
  [("✘ ", {"c": RED, "b": True}), ("Background arrives later — the price of objects first", {})],
  [("✘ ", {"c": RED, "b": True}), ("Exactly at 50%: whole −1.26 dB vs the LapisGS L0+L1 model", {})],
- [("✔ ", {"c": GREEN, "b": True}), ("Averaged over 5–50%: whole +0.73 dB vs the LapisGS order (6/0, never worse) = condition of Formula 6", {})],
+ [("✔ ", {"c": GREEN, "b": True}), ("Averaged over 5–50%: whole +0.73 dB vs the LapisGS order (better in 6 runs, worse in none) = condition of Formula 6", {})],
  [("✔ ", {"c": GREEN, "b": True}), ("At the end (L3) everything is equal", {})],
  [("w controls the trade-off: smaller w → less background loss, less object gain (slide 23)", {"c": GRAY, "s": 12})]], size=13.5)
 
@@ -621,12 +621,12 @@ box(s, 0.5, 1.4, 6.1, 4.0, [[("Limitations", {"b": True, "c": RED, "s": 16})],
  "• Background arrives later in L0–L1 (−1.5 to −2.8 dB)",
  "• \"Slow network\" = small data budget, not a real network trace",
  "• LapisGS opacity-update bytes not counted (favours LapisGS)",
- "• w selection on 4 scenes only; rule defined after the results (but tested leave-one-scene-out)"], size=16)
+ "• w selection on 4 scenes only; rule defined after the results (but tested leave-one-scene-out)"], size=18)
 box(s, 6.75, 1.4, 6.1, 4.0, [[("Conclusion", {"b": True, "c": GREEN, "s": 16})],
  [("With SALS, a viewer on a slow network sees the important objects ", {}), ("earlier and sharper", {"b": True}), (" in all 12 runs", {})],
  "• L0: object +3.55 dB, LPIPS 0.573 → 0.415",
  "• objects 1.7–5× earlier",
- "• whole image at the LapisGS level on average over the first two layers"], size=16)
+ "• whole image at the LapisGS level on average over the first two layers"], size=18)
 box(s, 0.5, 5.6, 12.35, 0.85, [[("Future work: ", {"b": True, "c": NAVY}), ("real network traces · user gaze / viewport · more scenes · finer w grid", {})]], size=14, anchor=MSO_ANCHOR.MIDDLE)
 
 # drop original v16 slides except the title

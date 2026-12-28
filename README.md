@@ -19,7 +19,7 @@ Together this is **SALS** (semantic-aware layered streaming).
 | Object LPIPS after L0 (lower is better) | 0.573 | **0.415** (12/12) |
 | Object PSNR after L1 (50 %) | 20.93 dB | **22.91 dB** (+1.98, 10/12) |
 | Data needed for LapisGS's two-layer object quality | 50 % | **10–30 %** (1.7–5× earlier) |
-| Whole image after L0 | 18.80 dB | 18.91 dB (not worse) |
+| Whole image after L0 | 18.80 dB | 18.91 dB (equal on average; 3 runs better, 4 worse) |
 | Background after L0 / L1 (the cost) | 19.69 / 22.99 dB | 18.22 / 20.20 dB (−1.47 / −2.78) |
 
 No retraining for the transmission order, no extra transmitted data, LapisGS-compatible layers.
